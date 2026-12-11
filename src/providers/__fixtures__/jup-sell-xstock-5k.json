@@ -1,0 +1,9 @@
+{
+ "meta": {
+  "url": "https://api.jup.ag/swap/v2/order?inputMint=Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh&outputMint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=3977724741",
+  "status": 200,
+  "fetchedAt": "2026-12-11T14:34:08.098Z",
+  "ms": 399
+ },
+ "body": "{\"inputMint\":\"Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh\",\"outputMint\":\"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\",\"inAmount\":\"3977724741\",\"outAmount\":\"5026939041\",\"otherAmountThreshold\":\"5026939041\",\"swapMode\":\"ExactIn\",\"slippageBps\":0,\"priceImpactPct\":\"-0.00006340791586481727\",\"routePlan\":[{\"percent\":100,\"bps\":10000,\"usdValue\":5025.748606608842,\"swapInfo\":{\"ammKey\":\"FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp\",\"label\":\"JupiterZ\",\"inputMint\":\"Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh\",\"outputMint\":\"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\",\"inAmount\":\"3977724741\",\"outAmount\":\"5026939041\"}}],\"feeMint\":\"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\",\"feeBps\":10,\"transaction\":null,\"gasless\":true,\"jitOptimized\":false,\"signatureFeeLamports\":0,\"signatureFeePayer\":null,\"prioritizationFeeLamports\":0,\"prioritizationFeePayer\":null,\"rentFeeLamports\":0,\"rentFeePayer\":null,\"requestId\":\"01a26586-943f-750a-979b-d5914479c08a\",\"swapType\":\"rfq\",\"router\":\"jupiterz\",\"guaranteedPrice\":true,\"quoteId\":\"0ec06c75-a6b6-57b5-95cf-7d5e239cb8cb\",\"maker\":\"FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp\",\"taker\":null,\"platformFee\":{\"feeBps\":10,\"feeMint\":\"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\"},\"inUsdValue\":5026.067299061272,\"outUsdValue\":5025.748606608842,\"swapUsdValue\":5025.748606608842,\"priceImpact\":-0.006340791586481726,\"mode\":\"ultra\",\"totalTime\":230}"
+}

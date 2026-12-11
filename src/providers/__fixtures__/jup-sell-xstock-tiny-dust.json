@@ -1,0 +1,9 @@
+{
+ "meta": {
+  "url": "https://api.jup.ag/swap/v2/order?inputMint=Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh&outputMint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=1",
+  "status": 400,
+  "fetchedAt": "2026-12-11T14:35:07.458Z",
+  "ms": 307
+ },
+ "body": "{\"requestId\":\"01a26587-7c1e-73e9-a04e-38fac312534a\",\"error\":\"Failed to get quotes\"}"
+}

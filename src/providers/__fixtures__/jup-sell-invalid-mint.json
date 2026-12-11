@@ -1,0 +1,9 @@
+{
+ "meta": {
+  "url": "https://api.jup.ag/swap/v2/order?inputMint=So11111111111111111111111111111111111111112&outputMint=11111111111111111111111111111111&amount=1000000",
+  "status": 400,
+  "fetchedAt": "2026-12-11T14:35:06.109Z",
+  "ms": 247
+ },
+ "body": "{\"error\":\"inputMint or outputMint is not a valid token mint: 11111111111111111111111111111111\"}"
+}
