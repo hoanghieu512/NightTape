@@ -1,4 +1,4 @@
-import type { FetchLike } from "../providers/types";
+import type { FetchLike } from "../providers/types.ts";
 
 export type CachingFetchOptions = {
   /** Time to live in milliseconds for a URL; 0 disables caching for it. */

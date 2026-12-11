@@ -1,7 +1,7 @@
-import type { DataMode, PriceSnapshot } from "../../core/models";
-import type { SessionPhase } from "../../core/session/marketSession";
-import { snapshotKey, type SnapshotStore } from "../snapshots";
-import type { FetchLike } from "../types";
+import type { DataMode, PriceSnapshot } from "../../core/models/index.ts";
+import type { SessionPhase } from "../../core/session/marketSession.ts";
+import { snapshotKey, type SnapshotStore } from "../snapshots/index.ts";
+import type { FetchLike } from "../types.ts";
 
 export type FinnhubReferenceOptions = {
   apiKey: string | null;

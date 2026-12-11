@@ -7,7 +7,7 @@ import type {
   RiskSeverity,
   RiskSignal,
   RiskState,
-} from "../models";
+} from "../models/index.ts";
 import type { ReferencePolicy, SessionPhase } from "../session/marketSession.ts";
 import {
   ageSeconds,
@@ -15,8 +15,8 @@ import {
   formatUsdCompact,
   premiumPct as calcPremiumPct,
   volumeLiquidityRatio as calcRatio,
-} from "./calculations";
-import { DEFAULT_THRESHOLDS, type RiskThresholds } from "./thresholds";
+} from "./calculations.ts";
+import { DEFAULT_THRESHOLDS, type RiskThresholds } from "./thresholds.ts";
 
 /** A last close counts as the latest one if it is stamped no earlier than this long before the close. */
 const CLOSE_TOLERANCE_SECONDS = 5 * 60;
