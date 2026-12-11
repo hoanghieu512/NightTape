@@ -1,5 +1,5 @@
-import { isCovered, isEarlyClose, isHoliday } from "../calendar/nyse";
-import { nyWallTimeToInstant, toNyParts } from "../time/ny";
+import { isCovered, isEarlyClose, isHoliday } from "../calendar/nyse.ts";
+import { nyWallTimeToInstant, toNyParts } from "../time/ny.ts";
 
 export type SessionPhase =
   | "PRE_MARKET"

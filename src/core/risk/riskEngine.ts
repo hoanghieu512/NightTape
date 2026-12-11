@@ -8,7 +8,7 @@ import type {
   RiskSignal,
   RiskState,
 } from "../models";
-import type { ReferencePolicy, SessionPhase } from "../session/marketSession";
+import type { ReferencePolicy, SessionPhase } from "../session/marketSession.ts";
 import {
   ageSeconds,
   formatThresholdPct,
