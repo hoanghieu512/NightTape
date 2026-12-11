@@ -32,6 +32,39 @@ export function buyAmountBaseUnits(usd: number): string | null {
 }
 
 /**
+ * Token price implied by a buy quote: `usdIn / (outTokenBaseUnits / 10^decimals)`.
+ * Null when the amount is missing, not an integer string, zero, or when any input is invalid or the result is not finite.
+ */
+export function impliedPriceFromBuy(usdIn: number, outTokenBaseUnits: string | null, decimals: number): number | null {
+  if (outTokenBaseUnits === null || !BASE_UNITS_PATTERN.test(outTokenBaseUnits)) return null;
+  if (!Number.isFinite(usdIn) || usdIn <= 0) return null;
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) return null;
+  const tokens = Number(outTokenBaseUnits) / 10 ** decimals;
+  if (!Number.isFinite(tokens) || tokens <= 0) return null;
+  const price = usdIn / tokens;
+  return Number.isFinite(price) ? price : null;
+}
+
+export type SizingSource = "coingecko" | "jupiter_buy_implied" | "reference";
+export type SizingMark = { priceUsd: number | null; source: SizingSource | null };
+
+function isUsablePrice(value: number | null | undefined): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+/** Picks the mark used to size sell quotes: CoinGecko, then buy-implied, then reference. First finite positive value wins. */
+export function pickSizingMark(input: {
+  cgPriceUsd: number | null;
+  buyImpliedPriceUsd: number | null;
+  referencePriceUsd: number | null;
+}): SizingMark {
+  if (isUsablePrice(input.cgPriceUsd)) return { priceUsd: input.cgPriceUsd, source: "coingecko" };
+  if (isUsablePrice(input.buyImpliedPriceUsd)) return { priceUsd: input.buyImpliedPriceUsd, source: "jupiter_buy_implied" };
+  if (isUsablePrice(input.referencePriceUsd)) return { priceUsd: input.referencePriceUsd, source: "reference" };
+  return { priceUsd: null, source: null };
+}
+
+/**
  * Exit haircut as a fraction: `1 - receivedUsd / (tokens * markPriceUsd)`.
  * Null when any input is missing or invalid, or when the mark price is not positive.
  */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buyAmountBaseUnits, exitHaircut, sellAmountBaseUnits } from "../amounts";
+import { buyAmountBaseUnits, exitHaircut, impliedPriceFromBuy, pickSizingMark, sellAmountBaseUnits } from "../amounts";
 
 describe("sellAmountBaseUnits", () => {
   it("returns null for a missing, zero, negative or non-finite price", () => {
@@ -53,6 +53,65 @@ describe("buyAmountBaseUnits", () => {
     expect(buyAmountBaseUnits(0)).toBeNull();
     expect(buyAmountBaseUnits(-1)).toBeNull();
     expect(buyAmountBaseUnits(Number.NaN)).toBeNull();
+  });
+});
+
+describe("impliedPriceFromBuy", () => {
+  it("computes the price from the quote numbers (3977724741 base units, 8 decimals, 5000 USD)", () => {
+    const price = impliedPriceFromBuy(5000, "3977724741", 8);
+    expect(price).not.toBeNull();
+    expect(price as number).toBeCloseTo(125.7, 1);
+  });
+
+  it("returns null for a zero amount", () => {
+    expect(impliedPriceFromBuy(5000, "0", 8)).toBeNull();
+  });
+
+  it("returns null for a missing amount", () => {
+    expect(impliedPriceFromBuy(5000, null, 8)).toBeNull();
+  });
+
+  it("returns null for a non-numeric or non-finite input", () => {
+    expect(impliedPriceFromBuy(5000, "abc", 8)).toBeNull();
+    expect(impliedPriceFromBuy(5000, "1.5", 8)).toBeNull();
+    expect(impliedPriceFromBuy(Number.NaN, "3977724741", 8)).toBeNull();
+    expect(impliedPriceFromBuy(Number.POSITIVE_INFINITY, "3977724741", 8)).toBeNull();
+    expect(impliedPriceFromBuy(5000, "3977724741", -1)).toBeNull();
+  });
+});
+
+describe("pickSizingMark", () => {
+  it("prefers CoinGecko", () => {
+    expect(pickSizingMark({ cgPriceUsd: 10, buyImpliedPriceUsd: 11, referencePriceUsd: 12 })).toEqual({
+      priceUsd: 10,
+      source: "coingecko",
+    });
+  });
+
+  it("falls back to the buy-implied price", () => {
+    expect(pickSizingMark({ cgPriceUsd: null, buyImpliedPriceUsd: 11, referencePriceUsd: 12 })).toEqual({
+      priceUsd: 11,
+      source: "jupiter_buy_implied",
+    });
+    expect(pickSizingMark({ cgPriceUsd: 0, buyImpliedPriceUsd: 11, referencePriceUsd: 12 }).source).toBe("jupiter_buy_implied");
+  });
+
+  it("falls back to the reference", () => {
+    expect(pickSizingMark({ cgPriceUsd: null, buyImpliedPriceUsd: Number.NaN, referencePriceUsd: 12 })).toEqual({
+      priceUsd: 12,
+      source: "reference",
+    });
+  });
+
+  it("returns no mark when nothing is usable", () => {
+    expect(pickSizingMark({ cgPriceUsd: null, buyImpliedPriceUsd: null, referencePriceUsd: null })).toEqual({
+      priceUsd: null,
+      source: null,
+    });
+    expect(pickSizingMark({ cgPriceUsd: -1, buyImpliedPriceUsd: 0, referencePriceUsd: Number.POSITIVE_INFINITY })).toEqual({
+      priceUsd: null,
+      source: null,
+    });
   });
 });
 

@@ -1,7 +1,7 @@
 import type { PriceSnapshot } from "../core/models/index.ts";
 import { getMarketSession, type ReferencePolicy, type SessionPhase } from "../core/session/marketSession.ts";
 import type { JupiterQuoteResult } from "../providers/jupiter/classify.ts";
-import { exitHaircut } from "./amounts.ts";
+import { exitHaircut, impliedPriceFromBuy, pickSizingMark, type SizingMark } from "./amounts.ts";
 
 export type TapeToken = {
   mint: string;
@@ -57,6 +57,7 @@ export type TapeQuoteLine = {
   requestId: string | null;
   haircutVsCg: number | null;
   haircutVsRef: number | null;
+  haircutVsMark: number | null;
   error: string | null;
   ms: number | null;
 };
@@ -71,11 +72,19 @@ export type TapeLine = {
   cg: TapeCgInput;
   reference: { price: number; type: string; sourceTimestamp: string | null } | null;
   referenceReason: string | null;
+  /** Mark price used to size every sell quote of this token, and where it came from. */
+  sizing: SizingMark;
   quotes: TapeQuoteLine[];
   ms: { cg: number | null; reference: number | null };
 };
 
-function buildQuoteLine(input: TapeQuoteInput, token: TapeToken, cgPrice: number | null, refPrice: number | null): TapeQuoteLine {
+function buildQuoteLine(
+  input: TapeQuoteInput,
+  token: TapeToken,
+  cgPrice: number | null,
+  refPrice: number | null,
+  markPrice: number | null,
+): TapeQuoteLine {
   const base: TapeQuoteLine = {
     side: input.side,
     usd: input.usd,
@@ -91,6 +100,7 @@ function buildQuoteLine(input: TapeQuoteInput, token: TapeToken, cgPrice: number
     requestId: null,
     haircutVsCg: null,
     haircutVsRef: null,
+    haircutVsMark: null,
     error: input.skipReason ?? null,
     ms: input.ms,
   };
@@ -111,6 +121,7 @@ function buildQuoteLine(input: TapeQuoteInput, token: TapeToken, cgPrice: number
     if (input.side === "sell") {
       base.haircutVsCg = exitHaircut(result.outAmount, input.amountBaseUnits, token.decimals, cgPrice);
       base.haircutVsRef = exitHaircut(result.outAmount, input.amountBaseUnits, token.decimals, refPrice);
+      base.haircutVsMark = exitHaircut(result.outAmount, input.amountBaseUnits, token.decimals, markPrice);
     }
   } else {
     base.error = result.error;
@@ -132,6 +143,15 @@ export function buildTapeLine(input: TapeLineInput): TapeLine {
   const referenceReason =
     reference !== null ? null : (input.referenceReason ?? (snapshot === null ? "not_fetched" : "unavailable"));
 
+  // The first OK buy quote gives the buy-implied price.
+  let buyImpliedPriceUsd: number | null = null;
+  for (const q of input.quotes) {
+    if (q.side !== "buy" || q.result === null || q.result.status !== "OK") continue;
+    buyImpliedPriceUsd = impliedPriceFromBuy(q.usd, q.result.outAmount, input.token.decimals);
+    if (buyImpliedPriceUsd !== null) break;
+  }
+  const sizing = pickSizingMark({ cgPriceUsd: cg.priceUsd, buyImpliedPriceUsd, referencePriceUsd: refPrice });
+
   return {
     ts: input.now.toISOString(),
     session: { phase: session.phase, referencePolicy: session.referencePolicy },
@@ -142,7 +162,8 @@ export function buildTapeLine(input: TapeLineInput): TapeLine {
     cg,
     reference,
     referenceReason,
-    quotes: input.quotes.map((q) => buildQuoteLine(q, input.token, cg.priceUsd, refPrice)),
+    sizing,
+    quotes: input.quotes.map((q) => buildQuoteLine(q, input.token, cg.priceUsd, refPrice, sizing.priceUsd)),
     ms: input.ms,
   };
 }

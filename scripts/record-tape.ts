@@ -15,6 +15,8 @@ import {
   SELL_SIZES_USD,
   USDC_MINT,
   buyAmountBaseUnits,
+  impliedPriceFromBuy,
+  pickSizingMark,
   sellAmountBaseUnits,
 } from "../src/tape/amounts.ts";
 import { buildTapeLine, type TapeQuoteInput } from "../src/tape/line.ts";
@@ -95,8 +97,9 @@ async function main(): Promise<void> {
 
   for (const entry of entries) {
     const cg: OnchainPrice | undefined = cgOutcome.prices[entry.mint];
-    const quotes = await recordQuotes(entry, cg?.priceUsd ?? null, quote);
     const reference = references.get(entry.underlyingSymbol);
+    const referencePrice = reference?.snapshot.priceUsd ?? null;
+    const quotes = await recordQuotes(entry, cg?.priceUsd ?? null, referencePrice, quote);
     const line = buildTapeLine({
       now,
       token: {
@@ -120,23 +123,37 @@ async function main(): Promise<void> {
 
 type QuoteFn = (inputMint: string, outputMint: string, amount: string) => Promise<{ result: JupiterQuoteResult; ms: number }>;
 
-/** Requests the sell and buy quotes for one token. Quotes that cannot be sized are recorded as skipped. */
-async function recordQuotes(entry: UniverseEntry, cgPrice: number | null, quote: QuoteFn): Promise<TapeQuoteInput[]> {
+/**
+ * Requests the buy quotes first, then the sell quotes for one token.
+ * Sells are sized from the best available mark (CoinGecko, buy-implied, reference).
+ * Sells with no mark are recorded as skipped.
+ */
+async function recordQuotes(
+  entry: UniverseEntry,
+  cgPrice: number | null,
+  referencePrice: number | null,
+  quote: QuoteFn,
+): Promise<TapeQuoteInput[]> {
   const quotes: TapeQuoteInput[] = [];
-  for (const usd of SELL_SIZES_USD) {
-    const amount = sellAmountBaseUnits(usd, cgPrice, entry.decimals);
-    if (amount === null) {
-      quotes.push({ side: "sell", usd, amountBaseUnits: null, result: null, skipReason: "no_cg_price", ms: null });
-      continue;
-    }
-    const { result, ms } = await quote(entry.mint, USDC_MINT, amount);
-    quotes.push({ side: "sell", usd, amountBaseUnits: amount, result, ms });
-  }
+  let buyImpliedPriceUsd: number | null = null;
   for (const usd of BUY_SIZES_USD) {
     const amount = buyAmountBaseUnits(usd);
     if (amount === null) continue;
     const { result, ms } = await quote(USDC_MINT, entry.mint, amount);
     quotes.push({ side: "buy", usd, amountBaseUnits: amount, result, ms });
+    if (buyImpliedPriceUsd === null && result.status === "OK") {
+      buyImpliedPriceUsd = impliedPriceFromBuy(usd, result.outAmount, entry.decimals);
+    }
+  }
+  const mark = pickSizingMark({ cgPriceUsd: cgPrice, buyImpliedPriceUsd, referencePriceUsd: referencePrice });
+  for (const usd of SELL_SIZES_USD) {
+    const amount = sellAmountBaseUnits(usd, mark.priceUsd, entry.decimals);
+    if (amount === null) {
+      quotes.push({ side: "sell", usd, amountBaseUnits: null, result: null, skipReason: "no_mark_price", ms: null });
+      continue;
+    }
+    const { result, ms } = await quote(entry.mint, USDC_MINT, amount);
+    quotes.push({ side: "sell", usd, amountBaseUnits: amount, result, ms });
   }
   return quotes;
 }
