@@ -1,0 +1,139 @@
+import { describe, expect, it } from "vitest";
+import {
+  TIMELINE_CHART,
+  TIMELINE_GAP_MS,
+  TIMELINE_SUMMARY,
+  buildTimelineChart,
+  findTimelineGaps,
+  passRfqShare,
+  timelineCaptions,
+  type TimelineInput,
+} from "../timeline.ts";
+
+const START = "2026-12-12T15:00:00.000Z";
+
+function at(offsetMs: number): string {
+  return new Date(Date.parse(START) + offsetMs).toISOString();
+}
+
+function point(offsetMs: number, rfq: number, tokens = 4, phase = "REGULAR"): TimelineInput {
+  return { ts: at(offsetMs), phase, tokens, rfq };
+}
+
+describe("passRfqShare", () => {
+  it("divides RFQ quotes by tokens and rejects an empty pass", () => {
+    expect(passRfqShare(10, 4)).toBe(0.4);
+    expect(passRfqShare(10, 0)).toBe(0);
+    expect(passRfqShare(0, 0)).toBeNull();
+    expect(passRfqShare(10, -1)).toBeNull();
+    expect(passRfqShare(Number.NaN, 1)).toBeNull();
+  });
+});
+
+describe("findTimelineGaps", () => {
+  it("marks only spaces longer than 45 minutes", () => {
+    const plus30 = at(30 * 60 * 1000);
+    const plus45 = at(TIMELINE_GAP_MS);
+    const plusJustOver = at(TIMELINE_GAP_MS + 1);
+    expect(findTimelineGaps([{ ts: START }, { ts: plus30 }])).toEqual([]);
+    expect(findTimelineGaps([{ ts: START }, { ts: plus45 }])).toEqual([]);
+    expect(findTimelineGaps([{ ts: START }, { ts: plusJustOver }])).toEqual([0]);
+  });
+
+  it("returns each break in a longer list and skips an unreadable timestamp", () => {
+    const entries = [
+      { ts: START },
+      { ts: at(46 * 60 * 1000) },
+      { ts: at(70 * 60 * 1000) },
+      { ts: at(130 * 60 * 1000) },
+    ];
+    expect(findTimelineGaps(entries)).toEqual([0, 2]);
+    expect(findTimelineGaps([{ ts: "nope" }, { ts: START }])).toEqual([]);
+  });
+});
+
+describe("timelineCaptions", () => {
+  it("inserts a gap row and does not invent a pass inside it", () => {
+    const rows = timelineCaptions([
+      point(60 * 60 * 1000, 1, 4, "AFTER_HOURS"),
+      point(0, 4, 4, "REGULAR"),
+    ]);
+    expect(rows.map((row) => row.kind)).toEqual(["pass", "gap", "pass"]);
+    expect(rows[0]).toMatchObject({ kind: "pass", phase: "REGULAR", share: 1 });
+    expect(rows[2]).toMatchObject({ kind: "pass", phase: "AFTER_HOURS", share: 0.25 });
+  });
+});
+
+describe("buildTimelineChart", () => {
+  const plotHeight = TIMELINE_CHART.height - TIMELINE_CHART.padTop - TIMELINE_CHART.padBottom;
+
+  it("connects passes 30 minutes apart and maps 100% to the top", () => {
+    const model = buildTimelineChart([point(0, 4), point(30 * 60 * 1000, 0)]);
+    expect(model.segments).toHaveLength(1);
+    expect(model.gaps).toHaveLength(0);
+    expect(model.points).toHaveLength(2);
+    expect(model.points[0]?.y).toBe(TIMELINE_CHART.padTop);
+    expect(model.points[1]?.y).toBe(TIMELINE_CHART.padTop + plotHeight);
+    expect(model.points[1]?.x).toBeGreaterThan(model.points[0]?.x ?? 0);
+    expect(model.segments[0]?.x1).toBe(model.points[0]?.x);
+    expect(model.segments[0]?.x2).toBe(model.points[1]?.x);
+  });
+
+  it("breaks the line when passes are more than 45 minutes apart", () => {
+    const model = buildTimelineChart([
+      point(0, 2, 4, "REGULAR"),
+      point(46 * 60 * 1000, 1, 4, "OVERNIGHT_CLOSED"),
+    ]);
+    expect(model.segments).toHaveLength(0);
+    expect(model.gaps).toHaveLength(1);
+    expect(model.gaps[0]?.width).toBeGreaterThan(0);
+    expect(model.bands).toHaveLength(0);
+    expect(model.points).toHaveLength(2);
+  });
+
+  it("keeps the close step and drops the segment across a later gap", () => {
+    const model = buildTimelineChart([
+      point(0, 4),
+      point(30 * 60 * 1000, 2),
+      point(30 * 60 * 1000 + 46 * 60 * 1000, 1, 4, "WEEKEND"),
+    ]);
+    expect(model.segments).toHaveLength(1);
+    expect(model.gaps).toHaveLength(1);
+  });
+
+  it("does not connect across a pass with no tokens", () => {
+    const model = buildTimelineChart([point(0, 4), point(30 * 60 * 1000, 0, 0), point(60 * 60 * 1000, 1)]);
+    expect(model.segments).toHaveLength(0);
+    expect(model.gaps).toHaveLength(0);
+    expect(model.points).toHaveLength(2);
+  });
+
+  it("sorts by time and labels the axis in ET", () => {
+    const model = buildTimelineChart([
+      { ts: "2026-12-12T15:44:00.000Z", phase: "AFTER_HOURS", tokens: 2, rfq: 1 },
+      { ts: "2026-12-12T15:14:00.000Z", phase: "REGULAR", tokens: 2, rfq: 2 },
+    ]);
+    expect(model.points[0]?.x).toBeLessThan(model.points[1]?.x ?? 0);
+    expect(model.bands[0]?.phase).toBe("REGULAR");
+    expect(model.segments).toHaveLength(1);
+    expect(model.xTicks[0]?.label).toBe("12 Dec 10:14");
+    expect(model.xTicks[0]?.anchor).toBe("start");
+    expect(model.xTicks[model.xTicks.length - 1]?.label).toBe("12 Dec 10:44");
+    expect(model.xTicks[model.xTicks.length - 1]?.anchor).toBe("end");
+  });
+
+  it("returns no points for an empty list or an unreadable timestamp", () => {
+    expect(buildTimelineChart([]).points).toEqual([]);
+    expect(buildTimelineChart([{ ts: "nope", phase: "REGULAR", tokens: 1, rfq: 1 }]).points).toEqual([]);
+    expect(buildTimelineChart([]).yTicks.map((tick) => tick.label)).toEqual(["100%", "50%", "0%"]);
+  });
+});
+
+describe("TIMELINE_SUMMARY", () => {
+  it("names the RFQ share, the 45 minute break, and the session bands", () => {
+    expect(TIMELINE_SUMMARY.includes("RFQ")).toBe(true);
+    expect(TIMELINE_SUMMARY.includes("45 minutes")).toBe(true);
+    expect(TIMELINE_SUMMARY.includes("OVERNIGHT_CLOSED")).toBe(true);
+    expect(TIMELINE_SUMMARY.includes("!")).toBe(false);
+  });
+});

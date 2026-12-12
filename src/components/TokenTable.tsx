@@ -1,0 +1,88 @@
+"use client";
+
+import { useState } from "react";
+import { StatusChip } from "./StatusChip.tsx";
+import { TABLE_PHASES, TOP_ROW_COUNT } from "../ui/phases.ts";
+import { shareChipKind, tokenTableCaption, visibleTokenRows, type TokenTableRow } from "../ui/rows.ts";
+import { sessionBandName } from "../ui/session.ts";
+
+export function TokenTable({ rows }: { rows: TokenTableRow[] }) {
+  const [expanded, setExpanded] = useState(false);
+  const shown = visibleTokenRows(rows, expanded);
+  return (
+    <div>
+      <div className="table-scroll" tabIndex={0} aria-label="Exit cost by session">
+        <table className="data-table wide">
+          <caption>{tokenTableCaption(shown.length, rows.length)}</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="token">
+                Token
+              </th>
+              <th scope="col">Issuer</th>
+              {TABLE_PHASES.map((phase) => (
+                <th key={phase} scope="col" className={`phase band-${sessionBandName(phase)}`}>
+                  {phase}
+                </th>
+              ))}
+              <th scope="col">Flags</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((row) => (
+              <tr key={row.mint}>
+                <th scope="row" className="token">
+                  <span className="token-symbol">{row.tokenSymbol}</span>
+                  <span className="token-underlying">{row.underlyingSymbol}</span>
+                </th>
+                <td className="issuer">{row.issuer}</td>
+                {TABLE_PHASES.map((phase) => {
+                  const cell = row.cells[phase];
+                  if (cell === undefined) {
+                    return (
+                      <td key={phase} className="num">
+                        -
+                      </td>
+                    );
+                  }
+                  return (
+                    <td key={phase} className="num">
+                      {cell.noRoute ? (
+                        <StatusChip kind="no-route">NO_ROUTE</StatusChip>
+                      ) : (
+                        <span className="mono">{cell.costLabel}</span>
+                      )}
+                      {cell.rfqLabel !== null ? (
+                        <span className="cell-chip">
+                          <StatusChip kind={shareChipKind(cell.rfqCount)}>{cell.rfqLabel}</StatusChip>
+                        </span>
+                      ) : null}
+                    </td>
+                  );
+                })}
+                <td>
+                  {row.flags.length === 0 ? (
+                    "-"
+                  ) : (
+                    <span className="chip-row">
+                      {row.flags.map((flag) => (
+                        <StatusChip key={flag} kind="flag">
+                          {flag}
+                        </StatusChip>
+                      ))}
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > shown.length || expanded ? (
+        <button type="button" className="button button-quiet" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
+          {expanded ? `Show ${TOP_ROW_COUNT} tokens` : `Show all ${rows.length} tokens`}
+        </button>
+      ) : null}
+    </div>
+  );
+}
