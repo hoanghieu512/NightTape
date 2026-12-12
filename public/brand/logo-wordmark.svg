@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 40" width="180" height="40" role="img" aria-label="Night Tape">
+  <g transform="scale(0.625)">
+    <rect width="64" height="64" rx="14" fill="#161B2E"/>
+    <path d="M43.7 10.0A10 10 0 1 0 53.69 22.48A8 8 0 0 1 43.7 10.0Z" fill="#E8ECF8"/>
+    <path d="M8 34L20 24L30 32L40 46" fill="none" stroke="#8DB2FF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M40 46L56 46" fill="none" stroke="#5A6A9A" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="50" y="27" font-family="system-ui, 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="600" fill="#E8ECF8" textLength="128" lengthAdjust="spacingAndGlyphs">Night Tape</text>
+</svg>
