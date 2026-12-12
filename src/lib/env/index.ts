@@ -6,7 +6,7 @@ export const REQUIRED_ENV_NAMES = ["CG_API_KEY", "JUPITER_API_KEY", "FINNHUB_API
 export type EnvStatus = { name: string; status: "set" | "missing" };
 
 /** Loads `<NIGHTTAPE_ENV_DIR>/.env` when the variable is set and the file exists. Returns whether a file was loaded. */
-export function loadEnvFromDir(env: NodeJS.ProcessEnv = process.env): boolean {
+export function loadEnvFromDir(env: Record<string, string | undefined> = process.env): boolean {
   const dir = env.NIGHTTAPE_ENV_DIR;
   if (dir === undefined || dir === "") return false;
   const file = path.join(dir, ".env");
