@@ -7,9 +7,25 @@ import {
   formatRecordedRange,
   formatSellSize,
   formatSessionChip,
+  formatShare,
   formatShareTick,
   formatUsd,
 } from "../format.ts";
+
+describe("formatShare", () => {
+  it("rounds a share of tokens half up to a whole percent", () => {
+    expect(formatShare(0.7111)).toBe("71%");
+    expect(formatShare(0.4667)).toBe("47%");
+    expect(formatShare(0.005)).toBe("1%");
+    expect(formatShare(0)).toBe("0%");
+    expect(formatShare(1)).toBe("100%");
+  });
+
+  it("renders null and non-finite values as a dash", () => {
+    expect(formatShare(null)).toBe("-");
+    expect(formatShare(Number.NaN)).toBe("-");
+  });
+});
 
 describe("formatPercent", () => {
   it("renders null and non-finite values as a dash", () => {

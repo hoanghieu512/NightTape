@@ -5,11 +5,11 @@ import { sessionBandFill, sessionBandName } from "../ui/session.ts";
 import { TIMELINE_SUMMARY, buildTimelineChart, timelineCaptions, type TimelineInput } from "../ui/timeline.ts";
 
 function toInput(entry: TimelineEntry): TimelineInput {
-  // TimelineEntry.sell25k.rfq is the per-pass count of $25,000 sells routed by RFQ.
+  // sell25k.rfq and sell25k.samples are bucket counts, so the share stays within 0 to 100%.
   return {
     ts: entry.ts,
     phase: entry.phase,
-    tokens: entry.tokens,
+    samples: entry.sell25k.samples,
     rfq: entry.sell25k.rfq,
   };
 }

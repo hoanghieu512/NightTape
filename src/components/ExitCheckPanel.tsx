@@ -11,6 +11,7 @@ import {
 } from "../ui/exitView.ts";
 import { formatPercent, formatSellSize, formatUsd } from "../ui/format.ts";
 import { routeChipKind } from "../ui/routeLabel.ts";
+import { EXIT_COST_NOTE } from "../ui/rows.ts";
 import type { UniverseOption } from "../ui/universeOptions.ts";
 
 type PanelState =
@@ -148,6 +149,7 @@ export function ExitCheckPanel({ options, initialMint }: { options: UniverseOpti
                 </tbody>
               </table>
             </div>
+            <p className="caption">{EXIT_COST_NOTE}</p>
           </div>
         ) : null}
       </div>

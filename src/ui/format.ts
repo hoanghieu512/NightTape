@@ -68,6 +68,12 @@ export function formatPercent(value: number | null): string {
   return `${sign}${groupInteger(whole)}.${frac}%`;
 }
 
+/** Whole percent for shares of tokens, rounded half up. `0.4667` is `47%`. */
+export function formatShare(value: number | null): string {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "-";
+  return `${Math.floor(value * 100 + 0.5 + 1e-9)}%`;
+}
+
 /** Integer percent for chart axis ticks. `0.5` is `50%`. */
 export function formatShareTick(value: number): string {
   if (typeof value !== "number" || !Number.isFinite(value)) return "-";

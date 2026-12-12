@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { SizeStats, TokenSummary } from "../../tape/summary.ts";
 import { HEADLINE_SIZE_KEY, NIGHT_PHASES, TABLE_PHASES, TOP_ROW_COUNT } from "../phases.ts";
 import {
+  hasIssuerColumn,
   nightExitGap,
   sessionCellView,
   shareChipKind,
@@ -208,8 +209,18 @@ describe("visibleTokenRows", () => {
 describe("tokenTableCaption", () => {
   it("names the visible count and the sort", () => {
     expect(tokenTableCaption(15, 90)).toBe(
-      "15 of 90 tokens, largest gap between regular hours and the worst night median exit cost first. Tokens with no comparable median are last.",
+      "15 of 90 tokens, largest gap between regular hours and the worst night median exit cost first. Tokens with no comparable median are last. Exit cost is the gap between the quote and the CoinGecko price; a negative value means the quote paid above it.",
     );
     expect(tokenTableCaption(4, 4).startsWith("4 tokens,")).toBe(true);
+  });
+});
+
+describe("hasIssuerColumn", () => {
+  it("is false when every row has a dash issuer and true when one row has an issuer", () => {
+    const none = toTokenTableRows([token("A", {}), token("B", {})]);
+    expect(hasIssuerColumn(none)).toBe(false);
+    expect(hasIssuerColumn([])).toBe(false);
+    const some = toTokenTableRows([token("A", {}), token("B", {}, { issuer: "Backed", mint: "mint-b" })]);
+    expect(hasIssuerColumn(some)).toBe(true);
   });
 });

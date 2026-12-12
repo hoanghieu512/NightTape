@@ -28,38 +28,50 @@ describe("comparisonPhase", () => {
 describe("heroSentence", () => {
   it("says the night share is down from regular hours", () => {
     expect(heroSentence(day, night, "OVERNIGHT_CLOSED")).toBe(
-      "At night in OVERNIGHT_CLOSED, 47.78% of tokens get a market-maker quote, down from 71.11% in regular hours.",
+      "Overnight, 48% of tokens get a market-maker quote, down from 71% in regular hours.",
+    );
+    expect(heroSentence(day, { shareWithRfq: 0.4667 }, "WEEKEND")).toBe(
+      "On the weekend, 47% of tokens get a market-maker quote, down from 71% in regular hours.",
     );
   });
 
   it("says up from when the other phase has a higher RFQ share", () => {
-    expect(heroSentence(day, { shareWithRfq: 0.8 }, "WEEKEND")).toBe(
-      "At night in WEEKEND, 80.00% of tokens get a market-maker quote, up from 71.11% in regular hours.",
+    expect(heroSentence(day, { shareWithRfq: 0.8 }, "AFTER_HOURS")).toBe(
+      "After hours, 80% of tokens get a market-maker quote, up from 71% in regular hours.",
     );
   });
 
   it("says the same when the formatted percents match", () => {
     expect(heroSentence({ shareWithRfq: 0.7 }, { shareWithRfq: 0.700004 }, "AFTER_HOURS")).toBe(
-      "At night in AFTER_HOURS, 70.00% of tokens get a market-maker quote, the same as in regular hours.",
+      "After hours, 70% of tokens get a market-maker quote, the same as in regular hours.",
     );
   });
 
-  it("names a non-night phase without calling it night", () => {
+  it("uses plain wording for a non-night phase", () => {
     expect(heroSentence(day, { shareWithRfq: 0.1 }, "PRE_MARKET")).toBe(
-      "In PRE_MARKET, 10.00% of tokens get a market-maker quote, down from 71.11% in regular hours.",
+      "Pre-market, 10% of tokens get a market-maker quote, down from 71% in regular hours.",
     );
   });
 
   it("names a missing side instead of inventing a percent", () => {
     expect(heroSentence(undefined, night, "OVERNIGHT_CLOSED")).toBe(
-      "At night in OVERNIGHT_CLOSED, 47.78% of tokens get a market-maker quote. Regular hours have no recorded $25,000 sample.",
+      "Overnight, 48% of tokens get a market-maker quote. Regular hours have no recorded $25,000 sample.",
     );
     expect(heroSentence(day, undefined, "WEEKEND")).toBe(
-      "In regular hours, 71.11% of tokens get a market-maker quote. WEEKEND has no recorded $25,000 sample.",
+      "In regular hours, 71% of tokens get a market-maker quote. The comparison period has no recorded $25,000 sample.",
     );
     expect(heroSentence(undefined, undefined, "OVERNIGHT_CLOSED")).toBe(
-      "No $25,000 sell sample is recorded for REGULAR or OVERNIGHT_CLOSED.",
+      "No $25,000 sell sample is recorded for regular hours or the comparison period.",
     );
+  });
+
+  it("never prints a raw phase code", () => {
+    const codes = ["OVERNIGHT_CLOSED", "AFTER_HOURS", "WEEKEND", "PRE_MARKET", "MARKET_HOLIDAY"];
+    for (const code of codes) {
+      for (const other of [night, undefined]) {
+        expect(heroSentence(day, other, code)).not.toMatch(/[A-Z]+_[A-Z]+/);
+      }
+    }
   });
 
   it("does not use an exclamation mark", () => {

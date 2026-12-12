@@ -6,8 +6,9 @@ function option(mint: string, tokenSymbol: string, underlyingSymbol = "X"): Univ
 }
 
 describe("defaultMint", () => {
-  it("prefers AAPLx, then the first token, then an empty string", () => {
+  it("prefers AAPLX, then the first token, then an empty string", () => {
     expect(defaultMint([option("msft", "MSFTX"), option("aapl", "AAPLx", "AAPL")])).toBe("aapl");
+    expect(defaultMint([option("msft", "MSFTX"), option("aapl", "AAPLX", "AAPL")])).toBe("aapl");
     expect(defaultMint([option("msft", "MSFTX", "MSFT")])).toBe("msft");
     expect(defaultMint([])).toBe("");
   });

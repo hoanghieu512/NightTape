@@ -3,23 +3,26 @@
 import { useState } from "react";
 import { StatusChip } from "./StatusChip.tsx";
 import { TABLE_PHASES, TOP_ROW_COUNT } from "../ui/phases.ts";
-import { shareChipKind, tokenTableCaption, visibleTokenRows, type TokenTableRow } from "../ui/rows.ts";
+import { shareChipKind, hasIssuerColumn, tokenTableCaption, visibleTokenRows, type TokenTableRow } from "../ui/rows.ts";
 import { sessionBandName } from "../ui/session.ts";
 
 export function TokenTable({ rows }: { rows: TokenTableRow[] }) {
   const [expanded, setExpanded] = useState(false);
   const shown = visibleTokenRows(rows, expanded);
+  const showIssuer = hasIssuerColumn(rows);
   return (
     <div>
+      <p className="caption table-caption" id="token-table-caption">
+        {tokenTableCaption(shown.length, rows.length)}
+      </p>
       <div className="table-scroll" tabIndex={0} aria-label="Exit cost by session">
-        <table className="data-table wide">
-          <caption>{tokenTableCaption(shown.length, rows.length)}</caption>
+        <table className="data-table wide" aria-describedby="token-table-caption">
           <thead>
             <tr>
               <th scope="col" className="token">
                 Token
               </th>
-              <th scope="col">Issuer</th>
+              {showIssuer ? <th scope="col">Issuer</th> : null}
               {TABLE_PHASES.map((phase) => (
                 <th key={phase} scope="col" className={`phase band-${sessionBandName(phase)}`}>
                   {phase}
@@ -35,7 +38,7 @@ export function TokenTable({ rows }: { rows: TokenTableRow[] }) {
                   <span className="token-symbol">{row.tokenSymbol}</span>
                   <span className="token-underlying">{row.underlyingSymbol}</span>
                 </th>
-                <td className="issuer">{row.issuer}</td>
+                {showIssuer ? <td className="issuer">{row.issuer}</td> : null}
                 {TABLE_PHASES.map((phase) => {
                   const cell = row.cells[phase];
                   if (cell === undefined) {

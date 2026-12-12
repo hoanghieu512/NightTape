@@ -4,9 +4,9 @@ export type UniverseOption = {
   underlyingSymbol: string;
 };
 
-/** AAPLx when that symbol is in the list, otherwise the first token, otherwise "". */
+/** AAPLX in any letter case when that symbol is in the list, otherwise the first token, otherwise "". */
 export function defaultMint(options: readonly UniverseOption[]): string {
-  const aapl = options.find((option) => option.tokenSymbol === "AAPLx");
+  const aapl = options.find((option) => option.tokenSymbol.toUpperCase() === "AAPLX");
   if (aapl !== undefined) return aapl.mint;
   return options[0]?.mint ?? "";
 }

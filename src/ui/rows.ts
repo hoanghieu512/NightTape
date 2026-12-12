@@ -115,7 +115,16 @@ export function visibleTokenRows<T>(rows: readonly T[], expanded: boolean, limit
   return rows.slice(0, limit);
 }
 
+/** Explains the sign of an exit cost. Shown under the session table and the live check table. */
+export const EXIT_COST_NOTE =
+  "Exit cost is the gap between the quote and the CoinGecko price; a negative value means the quote paid above it.";
+
+/** True when at least one row has an issuer. The issuer column is hidden otherwise. */
+export function hasIssuerColumn(rows: readonly Pick<TokenTableRow, "issuer">[]): boolean {
+  return rows.some((row) => row.issuer !== "-" && row.issuer !== "");
+}
+
 export function tokenTableCaption(shown: number, total: number): string {
   const count = shown === total ? `${total} tokens` : `${shown} of ${total} tokens`;
-  return `${count}, largest gap between regular hours and the worst night median exit cost first. Tokens with no comparable median are last.`;
+  return `${count}, largest gap between regular hours and the worst night median exit cost first. Tokens with no comparable median are last. ${EXIT_COST_NOTE}`;
 }

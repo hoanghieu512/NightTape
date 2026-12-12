@@ -142,6 +142,10 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
+.section > * {
+  min-width: 0;
+}
+
 .section {
   display: grid;
   gap: var(--nt-space-4);
@@ -234,6 +238,12 @@ select {
   color: var(--nt-text-muted);
   font-size: 12px;
   line-height: 16px;
+}
+
+.table-caption {
+  max-width: 100%;
+  padding-bottom: var(--nt-space-3);
+  overflow-wrap: anywhere;
 }
 
 .chart-summary {

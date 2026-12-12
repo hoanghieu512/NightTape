@@ -4,7 +4,7 @@ import { formatEtAxis, formatShareTick } from "./format.ts";
 export const TIMELINE_GAP_MS = 45 * 60 * 1000;
 
 export const TIMELINE_SUMMARY =
-  "Share of tokens with an RFQ quote on each pass, from 0% to 100%. The line stops where passes are more than 45 minutes apart. Background bands are REGULAR, AFTER_HOURS, OVERNIGHT_CLOSED, and WEEKEND.";
+  "Share of $25,000 sell quotes filled by an RFQ market maker on each pass, from 0% to 100%. The line stops where passes are more than 45 minutes apart. Background bands are REGULAR, AFTER_HOURS, OVERNIGHT_CLOSED, and WEEKEND.";
 
 export const TIMELINE_CHART = {
   width: 1000,
@@ -18,8 +18,9 @@ export const TIMELINE_CHART = {
 export type TimelineInput = {
   ts: string;
   phase: string;
-  tokens: number;
-  /** Per-pass count of $25,000 sells with swapType "rfq". */
+  /** Quote attempts in the bucket. A bucket can hold more than one pass, so this can exceed the token count. */
+  samples: number;
+  /** Count of $25,000 sells with swapType "rfq" in the bucket. */
   rfq: number;
 };
 
@@ -41,12 +42,12 @@ export type TimelineChartModel = {
   yTicks: { y: number; label: string }[];
 };
 
-/** RFQ quotes divided by tokens in the pass. Null when the pass has no tokens. */
-export function passRfqShare(tokens: number, rfq: number): number | null {
-  if (typeof tokens !== "number" || typeof rfq !== "number") return null;
-  if (!Number.isFinite(tokens) || !Number.isFinite(rfq)) return null;
-  if (tokens <= 0 || rfq < 0) return null;
-  return rfq / tokens;
+/** RFQ quotes divided by samples in the bucket. Null when samples is 0 or missing. */
+export function passRfqShare(samples: number | undefined, rfq: number): number | null {
+  if (typeof samples !== "number" || typeof rfq !== "number") return null;
+  if (!Number.isFinite(samples) || !Number.isFinite(rfq)) return null;
+  if (samples <= 0 || rfq < 0) return null;
+  return rfq / samples;
 }
 
 /**
@@ -80,7 +81,7 @@ export function timelineCaptions(entries: readonly TimelineInput[]): TimelineCap
       kind: "pass",
       ts: entry.ts,
       phase: entry.phase,
-      share: passRfqShare(entry.tokens, entry.rfq),
+      share: passRfqShare(entry.samples, entry.rfq),
     });
     if (gapAfter.has(index)) rows.push({ kind: "gap" });
   });
@@ -103,7 +104,7 @@ function yOf(share: number, plot: { y: number; height: number }): number {
 
 /**
  * Line chart of RFQ share per pass.
- * `TimelineEntry.sell25k.rfq` is the per-pass RFQ count, so the share is `rfq / tokens`.
+ * `TimelineEntry.sell25k.rfq` is the per-pass RFQ count, so the share is `rfq / samples`.
  * Steps longer than 45 minutes are gap rectangles and are not connected.
  */
 export function buildTimelineChart(entries: readonly TimelineInput[]): TimelineChartModel {
@@ -138,7 +139,7 @@ export function buildTimelineChart(entries: readonly TimelineInput[]): TimelineC
   };
 
   const placed = sorted.map((entry) => {
-    const share = passRfqShare(entry.tokens, entry.rfq);
+    const share = passRfqShare(entry.samples, entry.rfq);
     const x = xOf(Date.parse(entry.ts));
     return {
       x,
