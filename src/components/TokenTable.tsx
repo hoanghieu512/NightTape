@@ -6,17 +6,42 @@ import { TABLE_PHASES, TOP_ROW_COUNT } from "../ui/phases.ts";
 import { shareChipKind, hasIssuerColumn, tokenTableCaption, visibleTokenRows, type TokenTableRow } from "../ui/rows.ts";
 import { sessionBandName } from "../ui/session.ts";
 import { phaseLabel } from "../ui/story.ts";
+import { NO_TOKEN_MATCH, filterTokens, isFiltering } from "../ui/tokenFilter.ts";
 
 export function TokenTable({ rows }: { rows: TokenTableRow[] }) {
   const [expanded, setExpanded] = useState(false);
-  const shown = visibleTokenRows(rows, expanded);
+  const [query, setQuery] = useState("");
+  const filtering = isFiltering(query);
+  const shown = filtering ? filterTokens(rows, query) : visibleTokenRows(rows, expanded);
   const showIssuer = hasIssuerColumn(rows);
   return (
     <div>
+      <div className="table-filter">
+        <div className="field">
+          <label className="field-label" htmlFor="table-filter">
+            Find a token
+          </label>
+          <input
+            id="table-filter"
+            className="text-input"
+            type="text"
+            value={query}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
+      </div>
       <p className="caption table-caption" id="token-table-caption">
-        {tokenTableCaption(shown.length, rows.length)}
+        {tokenTableCaption(shown.length, rows.length, filtering)}
       </p>
-      <div className="scroll-frame">
+      {filtering && shown.length === 0 ? (
+        <p className="exit-hint" role="status">
+          {NO_TOKEN_MATCH}
+        </p>
+      ) : (
+      <>
+      <div className="scroll-frame scroll-wide">
         <div className="table-scroll" tabIndex={0} aria-label="Exit cost by session">
         <table className="data-table wide" aria-describedby="token-table-caption">
           <thead>
@@ -55,8 +80,11 @@ export function TokenTable({ rows }: { rows: TokenTableRow[] }) {
                       {cell.noRoute ? (
                         <StatusChip kind="no-route">NO_ROUTE</StatusChip>
                       ) : cell.unusable ? (
-                        <span className="no-usable" role="img" title={cell.costTitle ?? undefined} aria-label={cell.costAriaLabel ?? undefined}>
+                        <span className="no-usable" title={cell.costTitle ?? undefined}>
                           {cell.costLabel}
+                          {cell.costHiddenText === null ? null : (
+                            <span className="visually-hidden">{cell.costHiddenText}</span>
+                          )}
                         </span>
                       ) : (
                         <span className="mono">{cell.costLabel}</span>
@@ -88,12 +116,14 @@ export function TokenTable({ rows }: { rows: TokenTableRow[] }) {
         </table>
         </div>
       </div>
-      <p className="scroll-cue">Scroll sideways for more sessions.</p>
-      {rows.length > shown.length || expanded ? (
+      <p className="scroll-cue scroll-wide">Scroll sideways for more sessions.</p>
+      {!filtering && (rows.length > shown.length || expanded) ? (
         <button type="button" className="button button-quiet" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
           {expanded ? `Show ${TOP_ROW_COUNT} tokens` : `Show all ${rows.length} tokens`}
         </button>
       ) : null}
+      </>
+      )}
     </div>
   );
 }

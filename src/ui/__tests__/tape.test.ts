@@ -1,10 +1,14 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { comparisonPhase } from "../hero.ts";
 import {
   BAND_LABEL_MIN_PX,
   BAND_LABEL_PX,
   bandLabels,
   bandRuns,
   calloutPlacement,
+  edgeBandPhases,
   fullBleedRuns,
   tapeCallouts,
   type BandLabel,
@@ -21,6 +25,16 @@ function passes(spec: { phase: string; rfq: number }[]): TimelineInput[] {
     phase: item.phase,
     samples: 10,
     rfq: item.rfq,
+  }));
+}
+
+/** Passes at the given minutes after the start. Phases default to REGULAR. Every share is 70%. */
+function passesAt(minutes: number[], phases: string[] = []): TimelineInput[] {
+  return minutes.map((minute, index) => ({
+    ts: new Date(START + minute * 60 * 1000).toISOString(),
+    phase: phases[index] ?? "REGULAR",
+    samples: 10,
+    rfq: 7,
   }));
 }
 
@@ -67,6 +81,8 @@ describe("bandRuns", () => {
 });
 
 describe("fullBleedRuns", () => {
+  const plot = { x: 48, width: 936 };
+
   it("stretches the first run to the left edge and the last run to the right edge", () => {
     const stretched = fullBleedRuns(
       [
@@ -74,6 +90,7 @@ describe("fullBleedRuns", () => {
         { phase: "WEEKEND", x: 448, width: 536 },
       ],
       1000,
+      plot,
     );
     expect(stretched).toEqual([
       { phase: "REGULAR", x: 0, width: 448 },
@@ -83,9 +100,82 @@ describe("fullBleedRuns", () => {
 
   it("does not change its input and handles an empty list", () => {
     const input = [{ phase: "REGULAR", x: 48, width: 400 }];
-    fullBleedRuns(input, 1000);
+    fullBleedRuns(input, 1000, plot);
     expect(input).toEqual([{ phase: "REGULAR", x: 48, width: 400 }]);
-    expect(fullBleedRuns([], 1000)).toEqual([]);
+    expect(fullBleedRuns([], 1000, plot)).toEqual([]);
+  });
+
+  it("keeps the first run in place when a gap sits between it and the left plot edge", () => {
+    const chart = buildTimelineChart(passesAt([0, 120, 150, 180, 210]));
+    expect(chart.gaps).toHaveLength(1);
+    const raw = bandRuns(chart);
+    const stretched = fullBleedRuns(raw, chart.width, chart.plot);
+    const gap = chart.gaps[0];
+    expect(gap?.x).toBeCloseTo(chart.plot.x, 6);
+    expect(stretched[0]?.x).toBeCloseTo(raw[0]?.x ?? -1, 6);
+    expect(stretched[0]?.x ?? 0).toBeGreaterThanOrEqual((gap?.x ?? 0) + (gap?.width ?? 0) - 1e-6);
+    // This is also the last run, and it still reaches the right edge of the chart.
+    expect((stretched[0]?.x ?? 0) + (stretched[0]?.width ?? 0)).toBeCloseTo(chart.width, 6);
+  });
+
+  it("keeps the last run in place when a gap sits between it and the right plot edge", () => {
+    const chart = buildTimelineChart(passesAt([0, 30, 60, 90, 210]));
+    expect(chart.gaps).toHaveLength(1);
+    const raw = bandRuns(chart);
+    const stretched = fullBleedRuns(raw, chart.width, chart.plot);
+    const rawEnd = (raw[0]?.x ?? 0) + (raw[0]?.width ?? 0);
+    const gap = chart.gaps[0];
+    expect(gap?.x).toBeCloseTo(rawEnd, 6);
+    expect((stretched[0]?.x ?? -1) + (stretched[0]?.width ?? -1)).toBeCloseTo(rawEnd, 6);
+    expect(rawEnd).toBeLessThan(chart.plot.x + chart.plot.width - 1);
+    // This is also the first run, and it still reaches the left edge of the chart.
+    expect(stretched[0]?.x).toBe(0);
+  });
+
+  it("stretches an edge run that is within half a unit of the plot edge", () => {
+    const stretched = fullBleedRuns(
+      [
+        { phase: "REGULAR", x: 48.4, width: 400 },
+        { phase: "WEEKEND", x: 448.4, width: 535.2 },
+      ],
+      1000,
+      plot,
+    );
+    expect(stretched[0]?.x).toBe(0);
+    expect(stretched[1]).toEqual({ phase: "WEEKEND", x: 448.4, width: 551.6 });
+  });
+});
+
+describe("edgeBandPhases", () => {
+  it("names the band that touches each plot edge", () => {
+    const chart = buildTimelineChart(
+      passes([
+        { phase: "REGULAR", rfq: 7 },
+        { phase: "REGULAR", rfq: 7 },
+        { phase: "AFTER_HOURS", rfq: 6 },
+        { phase: "WEEKEND", rfq: 5 },
+        { phase: "WEEKEND", rfq: 5 },
+      ]),
+    );
+    expect(edgeBandPhases(bandRuns(chart), chart.plot)).toEqual({ left: "REGULAR", right: "WEEKEND" });
+  });
+
+  it("has no left bleed colour when a gap touches the left edge", () => {
+    const chart = buildTimelineChart(passesAt([0, 120, 150, 180, 210], ["REGULAR", "AFTER_HOURS", "AFTER_HOURS", "AFTER_HOURS", "AFTER_HOURS"]));
+    const edges = edgeBandPhases(bandRuns(chart), chart.plot);
+    expect(edges.left).toBeNull();
+    expect(edges.right).toBe("AFTER_HOURS");
+  });
+
+  it("has no right bleed colour when a gap touches the right edge", () => {
+    const chart = buildTimelineChart(passesAt([0, 30, 60, 90, 210], ["REGULAR", "REGULAR", "REGULAR", "REGULAR", "WEEKEND"]));
+    const edges = edgeBandPhases(bandRuns(chart), chart.plot);
+    expect(edges.left).toBe("REGULAR");
+    expect(edges.right).toBeNull();
+  });
+
+  it("is null on both sides without bands", () => {
+    expect(edgeBandPhases([], buildTimelineChart([]).plot)).toEqual({ left: null, right: null });
   });
 });
 
@@ -97,25 +187,38 @@ describe("tapeCallouts", () => {
   };
 
   it("pins REGULAR and the comparison phase for the weekend", () => {
-    expect(tapeCallouts(headline, "WEEKEND")).toEqual([
+    expect(tapeCallouts(headline)).toEqual([
       { phase: "REGULAR", value: "71%", label: "with an RFQ quote in regular hours" },
       { phase: "WEEKEND", value: "47%", label: "with an RFQ quote on the weekend" },
     ]);
   });
 
-  it("uses overnight as the comparison while the session is regular", () => {
-    const callouts = tapeCallouts(headline, "REGULAR");
+  it("follows the data, not the clock: another night phase can be the lowest", () => {
+    const callouts = tapeCallouts({ ...headline, OVERNIGHT_CLOSED: { shareWithRfq: 0.3 } });
     expect(callouts.map((item) => item.phase)).toEqual(["REGULAR", "OVERNIGHT_CLOSED"]);
-    expect(callouts[1]?.value).toBe("48%");
+    expect(callouts[1]?.value).toBe("30%");
   });
 
-  it("skips a phase without a share", () => {
-    expect(tapeCallouts({ REGULAR: headline.REGULAR }, "WEEKEND").map((item) => item.phase)).toEqual(["REGULAR"]);
-    expect(tapeCallouts({}, "WEEKEND")).toEqual([]);
+  it("does not change for phases that were never recorded as night", () => {
+    const extra = {
+      ...headline,
+      PRE_MARKET: { shareWithRfq: 0.01 },
+      MARKET_HOLIDAY: { shareWithRfq: 0.02 },
+      UNKNOWN: { shareWithRfq: 0.03 },
+    };
+    expect(tapeCallouts(extra)).toEqual(tapeCallouts(headline));
+  });
+
+  it("shows only the regular-hours call-out when no night phase has a share", () => {
+    expect(tapeCallouts({ REGULAR: headline.REGULAR }).map((item) => item.phase)).toEqual(["REGULAR"]);
+    expect(tapeCallouts({ REGULAR: headline.REGULAR, WEEKEND: { shareWithRfq: null } }).map((item) => item.phase)).toEqual([
+      "REGULAR",
+    ]);
+    expect(tapeCallouts({})).toEqual([]);
   });
 
   it("keeps the label free of raw codes and em dashes", () => {
-    for (const item of tapeCallouts(headline, "WEEKEND")) {
+    for (const item of tapeCallouts(headline)) {
       expect(item.label).not.toMatch(/[A-Z]+_[A-Z]+/);
       expect(item.label.includes("\u2014")).toBe(false);
     }
@@ -179,7 +282,7 @@ describe("calloutPlacement", () => {
   });
 
   it("insets the callout from the left edge of its band by max(16, 8% of the band width)", () => {
-    const run = fullBleedRuns(bandRuns(model), model.width).find((item) => item.phase === "WEEKEND");
+    const run = fullBleedRuns(bandRuns(model), model.width, model.plot).find((item) => item.phase === "WEEKEND");
     const placement = calloutPlacement(model, "WEEKEND");
     expect(run).toBeDefined();
     expect(placement).not.toBeNull();
@@ -198,7 +301,7 @@ describe("calloutPlacement", () => {
         { phase: "WEEKEND", rfq: 5 },
       ]),
     );
-    const run = fullBleedRuns(bandRuns(narrow), narrow.width).find((item) => item.phase === "REGULAR");
+    const run = fullBleedRuns(bandRuns(narrow), narrow.width, narrow.plot).find((item) => item.phase === "REGULAR");
     const placement = calloutPlacement(narrow, "REGULAR");
     expect(0.08 * (run?.width ?? 0)).toBeGreaterThan(16);
     const left = ((placement?.leftPercent ?? 0) / 100) * narrow.width;
@@ -206,15 +309,17 @@ describe("calloutPlacement", () => {
 
     const many = buildTimelineChart(
       passes([
-        ...Array.from({ length: 4 }, () => ({ phase: "REGULAR", rfq: 7 })),
-        ...Array.from({ length: 40 }, () => ({ phase: "WEEKEND", rfq: 5 })),
+        ...Array.from({ length: 3 }, () => ({ phase: "WEEKEND", rfq: 5 })),
+        ...Array.from({ length: 8 }, () => ({ phase: "REGULAR", rfq: 5 })),
+        ...Array.from({ length: 30 }, () => ({ phase: "AFTER_HOURS", rfq: 5 })),
       ]),
     );
-    const small = fullBleedRuns(bandRuns(many), many.width).find((item) => item.phase === "REGULAR");
+    const small = fullBleedRuns(bandRuns(many), many.width, many.plot).find((item) => item.phase === "REGULAR");
     expect(0.08 * (small?.width ?? 0)).toBeLessThan(16);
     const smallPlacement = calloutPlacement(many, "REGULAR");
+    expect(smallPlacement).not.toBeNull();
     const smallLeft = ((smallPlacement?.leftPercent ?? 0) / 100) * many.width;
-    expect(smallLeft - many.plot.x).toBeCloseTo(16, 6);
+    expect(smallLeft - (small?.x ?? 0)).toBeCloseTo(16, 6);
   });
 
   it("pins below a high line, inside the band", () => {
@@ -254,7 +359,7 @@ describe("calloutPlacement", () => {
       const chart = buildTimelineChart(
         passes([
           ...Array.from({ length: 6 }, () => ({ phase: "REGULAR", rfq })),
-          ...Array.from({ length: 6 }, () => ({ phase: "WEEKEND", rfq: 10 - rfq })),
+          ...Array.from({ length: 6 }, () => ({ phase: "WEEKEND", rfq })),
         ]),
       );
       expectClear(chart, "REGULAR");
@@ -286,8 +391,8 @@ describe("calloutPlacement", () => {
   it("allows for a label that wraps in a narrow band", () => {
     const chart = buildTimelineChart(
       passes([
-        ...Array.from({ length: 30 }, () => ({ phase: "REGULAR", rfq: 8 })),
-        ...Array.from({ length: 3 }, () => ({ phase: "WEEKEND", rfq: 8 })),
+        ...Array.from({ length: 30 }, () => ({ phase: "REGULAR", rfq: 5 })),
+        ...Array.from({ length: 8 }, () => ({ phase: "WEEKEND", rfq: 5 })),
       ]),
     );
     const short = calloutPlacement(chart, "WEEKEND", "x");
@@ -298,6 +403,41 @@ describe("calloutPlacement", () => {
     expect(short?.valueScale).toBe(1);
     expect(long?.valueScale ?? 1).toBeLessThan(short?.valueScale ?? 0);
     expectClear(chart, "WEEKEND");
+  });
+
+  it("returns null for a band narrower than 160 CSS pixels at the 1000px canvas", () => {
+    const chart = buildTimelineChart(
+      passes([
+        ...Array.from({ length: 20 }, () => ({ phase: "REGULAR", rfq: 8 })),
+        ...Array.from({ length: 4 }, () => ({ phase: "OVERNIGHT_CLOSED", rfq: 8 })),
+        ...Array.from({ length: 20 }, () => ({ phase: "WEEKEND", rfq: 8 })),
+      ]),
+    );
+    const run = fullBleedRuns(bandRuns(chart), chart.width, chart.plot).find((item) => item.phase === "OVERNIGHT_CLOSED");
+    expect(run?.width ?? 0).toBeLessThan(160);
+    expect(calloutPlacement(chart, "OVERNIGHT_CLOSED", "with an RFQ quote overnight")).toBeNull();
+    expect(calloutPlacement(chart, "REGULAR", "with an RFQ quote in regular hours")).not.toBeNull();
+    expect(calloutPlacement(chart, "WEEKEND", "with an RFQ quote on the weekend")).not.toBeNull();
+  });
+
+  it("returns null when the line leaves no room above or below, even at the smallest size", () => {
+    const chart = buildTimelineChart(
+      passes(Array.from({ length: 10 }, (_, index) => ({ phase: "REGULAR", rfq: index % 2 === 0 ? 0 : 10 }))),
+    );
+    expect(calloutPlacement(chart, "REGULAR", "with an RFQ quote in regular hours")).toBeNull();
+  });
+
+  it("returns null for a deep dip under the span even when the rest of the line is high", () => {
+    const chart = buildTimelineChart(
+      passes([
+        { phase: "REGULAR", rfq: 9 },
+        { phase: "REGULAR", rfq: 0 },
+        { phase: "REGULAR", rfq: 10 },
+        { phase: "REGULAR", rfq: 0 },
+        { phase: "REGULAR", rfq: 10 },
+      ]),
+    );
+    expect(calloutPlacement(chart, "REGULAR", "with an RFQ quote in regular hours")).toBeNull();
   });
 
   it("keeps both call-outs at full size on a chart shaped like the real tape", () => {
@@ -322,10 +462,7 @@ describe("calloutPlacement", () => {
 
     const chart = buildTimelineChart(entries);
     expect(chart.gaps).toHaveLength(1);
-    const callouts = tapeCallouts(
-      { REGULAR: { shareWithRfq: 0.71 }, WEEKEND: { shareWithRfq: 0.47 } },
-      "WEEKEND",
-    );
+    const callouts = tapeCallouts({ REGULAR: { shareWithRfq: 0.71 }, WEEKEND: { shareWithRfq: 0.47 } });
     expect(callouts.map((callout) => callout.label)).toEqual([
       "with an RFQ quote in regular hours",
       "with an RFQ quote on the weekend",
@@ -341,12 +478,41 @@ describe("calloutPlacement", () => {
 
   it("scales the figure down instead of touching a line that fills the strip", () => {
     const chart = buildTimelineChart(
-      passes(Array.from({ length: 10 }, (_, index) => ({ phase: "REGULAR", rfq: index % 2 === 0 ? 2 : 8 }))),
+      passes(Array.from({ length: 10 }, (_, index) => ({ phase: "REGULAR", rfq: index % 2 === 0 ? 3 : 7 }))),
     );
     const placement = calloutPlacement(chart, "REGULAR", "with an RFQ quote in regular hours");
     expect(placement?.valueScale ?? 1).toBeLessThan(1);
     expect(placement?.valueScale ?? 0).toBeGreaterThanOrEqual(0.5);
     expectClear(chart, "REGULAR");
+  });
+});
+
+describe("committed tape summary", () => {
+  const summary = JSON.parse(readFileSync(resolve(process.cwd(), "data/summary/tape-summary.json"), "utf8")) as {
+    headline: Record<string, { shareWithRfq: number | null }>;
+    timeline: { ts: string; phase: string; sell25k: { samples: number; rfq: number } }[];
+  };
+
+  it("keeps the weekend as the comparison phase and the two call-outs the page shows today", () => {
+    expect(comparisonPhase(summary.headline)).toBe("WEEKEND");
+    expect(tapeCallouts(summary.headline)).toEqual([
+      { phase: "REGULAR", value: "71%", label: "with an RFQ quote in regular hours" },
+      { phase: "WEEKEND", value: "47%", label: "with an RFQ quote on the weekend" },
+    ]);
+  });
+
+  it("pins both call-outs on the real timeline", () => {
+    const chart = buildTimelineChart(
+      summary.timeline.map((entry) => ({
+        ts: entry.ts,
+        phase: entry.phase,
+        samples: entry.sell25k.samples,
+        rfq: entry.sell25k.rfq,
+      })),
+    );
+    for (const callout of tapeCallouts(summary.headline)) {
+      expect(calloutPlacement(chart, callout.phase, callout.label)).not.toBeNull();
+    }
   });
 });
 
@@ -359,7 +525,7 @@ describe("bandLabels", () => {
       return { ts: new Date(at).toISOString(), phase: item.phase, samples: 10, rfq: 5 };
     });
     const chart = buildTimelineChart(entries);
-    const runs = fullBleedRuns(bandRuns(chart), chart.width);
+    const runs = fullBleedRuns(bandRuns(chart), chart.width, chart.plot);
     return { chart, runs, labels: bandLabels(runs, chart.width, chart.plot.x) };
   }
 

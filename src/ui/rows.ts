@@ -1,5 +1,6 @@
 import type { SizeStats, TokenSummary } from "../tape/summary.ts";
 import { formatShareTick } from "./format.ts";
+import { exitCostNote } from "./exitView.ts";
 import { HEADLINE_SIZE_KEY, NIGHT_PHASES, TABLE_PHASES, TOP_ROW_COUNT, type TablePhase } from "./phases.ts";
 import { STORY_COST_LIMIT, STORY_MIN_RFQ_SHARE, exitCostView, isUsableExitCost } from "./story.ts";
 
@@ -12,8 +13,8 @@ export type SessionCellView = {
   unusable: boolean;
   /** Real median for a tooltip when `unusable`, otherwise null. */
   costTitle: string | null;
-  /** Accessible label with the real median when `unusable`, otherwise null. */
-  costAriaLabel: string | null;
+  /** Visually hidden text after `costLabel` with the real median, such as " (median 61.70%)", when `unusable`, otherwise null. */
+  costHiddenText: string | null;
   /** `RFQ rfq/ok` when there is at least one OK quote. */
   rfqLabel: string | null;
   rfqCount: number;
@@ -39,7 +40,7 @@ function medianOf(stats: Partial<SizeStats> | undefined): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
-const EMPTY_COST = { unusable: false, costTitle: null, costAriaLabel: null } as const;
+const EMPTY_COST = { unusable: false, costTitle: null, costHiddenText: null } as const;
 
 /** One phase cell for the $25,000 sell. */
 export function sessionCellView(stats: Partial<SizeStats> | undefined): SessionCellView {
@@ -61,7 +62,7 @@ export function sessionCellView(stats: Partial<SizeStats> | undefined): SessionC
     noRoute: false,
     unusable: cost.unusable,
     costTitle: cost.title,
-    costAriaLabel: cost.ariaLabel,
+    costHiddenText: cost.hiddenText,
     rfqLabel: `RFQ ${rfq}/${ok}`,
     rfqCount: rfq,
     okCount: ok,
@@ -133,9 +134,8 @@ export function visibleTokenRows<T>(rows: readonly T[], expanded: boolean, limit
   return rows.slice(0, limit);
 }
 
-/** Explains the sign of an exit cost. Shown under the session table and the live check table. */
-export const EXIT_COST_NOTE =
-  "Exit cost is the gap between the quote and the CoinGecko price; a negative value means the quote paid above it.";
+/** Explains the sign of an exit cost under the session table, where the mark can be any of the fallbacks. */
+export const EXIT_COST_NOTE = exitCostNote(null);
 
 /** True when at least one row has an issuer. The issuer column is hidden otherwise. */
 export function hasIssuerColumn(rows: readonly Pick<TokenTableRow, "issuer">[]): boolean {
@@ -143,9 +143,14 @@ export function hasIssuerColumn(rows: readonly Pick<TokenTableRow, "issuer">[]):
 }
 
 /** Sentence added to the token table caption. Built from the shared exit cost limit. */
-export const NO_USABLE_QUOTE_NOTE = `Exit costs beyond ${formatShareTick(STORY_COST_LIMIT)} mean the quote returns almost nothing; they are shown as no usable quote.`;
+export const NO_USABLE_QUOTE_NOTE = `Exit costs beyond ${formatShareTick(STORY_COST_LIMIT)} either way are shown as no usable quote; hover a cell for the recorded median.`;
 
-export function tokenTableCaption(shown: number, total: number): string {
-  const count = shown === total ? `${total} tokens` : `${shown} of ${total} tokens`;
+/** With `filtered` set, the count reads "3 of 90 tokens match". */
+export function tokenTableCaption(shown: number, total: number, filtered = false): string {
+  const count = filtered
+    ? `${shown} of ${total} tokens match`
+    : shown === total
+      ? `${total} tokens`
+      : `${shown} of ${total} tokens`;
   return `${count}, largest gap between regular hours and the worst night median exit cost first. Tokens with no comparable median are last. ${EXIT_COST_NOTE} ${NO_USABLE_QUOTE_NOTE}`;
 }

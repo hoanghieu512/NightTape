@@ -194,6 +194,27 @@ export function buildTimelineChart(entries: readonly TimelineInput[]): TimelineC
   return { ...empty, bands, gaps, points, segments, xTicks };
 }
 
+/** Radius in chart units of the visible dot drawn for a pass that no line segment touches. */
+export const ISOLATED_DOT_RADIUS = 3.5;
+
+/**
+ * Points that are not an endpoint of any segment: a single pass, or a pass with a gap or a missing share on both
+ * sides. The chart draws a small dot for each, because the line alone would leave them invisible.
+ */
+export function isolatedPoints(
+  model: Pick<TimelineChartModel, "points" | "segments">,
+): TimelineChartModel["points"] {
+  const same = (a: number, b: number): boolean => Math.abs(a - b) < 1e-6;
+  return model.points.filter(
+    (point) =>
+      !model.segments.some(
+        (segment) =>
+          (same(segment.x1, point.x) && same(segment.y1, point.y)) ||
+          (same(segment.x2, point.x) && same(segment.y2, point.y)),
+      ),
+  );
+}
+
 function xTickTimes(start: number, end: number): number[] {
   if (end === start) return [start];
   const span = end - start;

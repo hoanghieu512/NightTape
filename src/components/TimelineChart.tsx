@@ -1,11 +1,19 @@
 import type { CSSProperties } from "react";
 import type { TimelineEntry } from "../tape/summary.ts";
-import { formatEtStamp, formatPercent } from "../ui/format.ts";
+import { TapeStrip } from "./TapeStrip.tsx";
+import { formatEtAxis, formatEtStamp, formatPercent, formatShareTick } from "../ui/format.ts";
 import { TABLE_PHASES } from "../ui/phases.ts";
 import { sessionBandFill, sessionBandName } from "../ui/session.ts";
 import { phaseLabel } from "../ui/story.ts";
-import { bandLabels, bandRuns, calloutPlacement, fullBleedRuns, type TapeCallout } from "../ui/tape.ts";
-import { TIMELINE_SUMMARY, buildTimelineChart, timelineCaptions, type TimelineInput } from "../ui/timeline.ts";
+import { bandLabels, bandRuns, calloutPlacement, edgeBandPhases, fullBleedRuns, type TapeCallout } from "../ui/tape.ts";
+import {
+  ISOLATED_DOT_RADIUS,
+  TIMELINE_SUMMARY,
+  buildTimelineChart,
+  isolatedPoints,
+  timelineCaptions,
+  type TimelineInput,
+} from "../ui/timeline.ts";
 
 /** Radius of the invisible target that carries each pass's tooltip, in chart units. */
 const HIT_RADIUS = 6;
@@ -34,10 +42,12 @@ function calloutStyle(placement: NonNullable<ReturnType<typeof calloutPlacement>
 /**
  * The tape strip. The coloured bands run edge to edge of the viewport. The chart itself (SVG, band labels and
  * pinned call-outs) sits in `.tape-box`, centred and never wider than 1200px, so text and line keep a steady size.
- * Outside the box, two bleed blocks repeat the first and last band colours at the same top and height as the SVG
- * band rects, and `.tape-rule` carries the bottom border line across. Both are plain CSS, no measuring.
+ * Outside the box, two bleed blocks repeat the colour of the band that touches each plot edge, at the same top and
+ * height as the SVG band rects. A side where a gap touches the plot edge has no bleed. `.tape-rule` carries the
+ * bottom border line across. Both are plain CSS, no measuring.
  * The caption and the legend stay in the content column. Below 1000px the canvas keeps a 1000px minimum and scrolls
  * sideways, and the call-outs are a static row above the strip. From 1000px they are pinned over their bands.
+ * A call-out that has no room to be pinned stays in the static row at every width.
  */
 export function TimelineChart({
   entries,
@@ -51,16 +61,19 @@ export function TimelineChart({
   const inputs = entries.map(toInput);
   const model = buildTimelineChart(inputs);
   const captions = timelineCaptions(inputs);
-  const runs = fullBleedRuns(bandRuns(model), model.width);
+  const rawRuns = bandRuns(model);
+  const runs = fullBleedRuns(rawRuns, model.width, model.plot);
   const labels = bandLabels(runs, model.width, model.plot.x);
   const stripBottom = model.plot.y + model.plot.height;
-  const firstRun = runs[0];
-  const lastRun = runs[runs.length - 1];
+  const edges = edgeBandPhases(rawRuns, model.plot);
   const bleedHeight = `${((stripBottom / model.height) * 100).toFixed(4)}%`;
-  const pinned = callouts.flatMap((callout) => {
-    const placement = calloutPlacement(model, callout.phase, callout.label);
-    return placement === null ? [] : [{ callout, placement }];
-  });
+  const placed = callouts.map((callout) => ({
+    callout,
+    placement: calloutPlacement(model, callout.phase, callout.label),
+  }));
+  const pinned = placed.flatMap(({ callout, placement }) => (placement === null ? [] : [{ callout, placement }]));
+  const allPinned = pinned.length === callouts.length;
+  const isolated = isolatedPoints(model);
   return (
     <div className="tape-chart">
       <div className="wrap">
@@ -68,9 +81,12 @@ export function TimelineChart({
       </div>
       {callouts.length > 0 ? (
         <div className="wrap">
-          <div className="callouts-static">
-            {callouts.map((callout) => (
-              <p key={callout.phase} className="callout-static">
+          <div className={allPinned ? "callouts-static callouts-static-all-pinned" : "callouts-static"}>
+            {placed.map(({ callout, placement }) => (
+              <p
+                key={callout.phase}
+                className={placement === null ? "callout-static" : "callout-static callout-static-pinned"}
+              >
                 <span className="callout-value mono">{callout.value}</span>
                 <span className="callout-label">{callout.label}</span>
               </p>
@@ -78,24 +94,36 @@ export function TimelineChart({
           </div>
         </div>
       ) : null}
-      <div className="tape-scroll" tabIndex={0} aria-label="RFQ coverage chart">
-        <div className="tape-canvas">
-          {firstRun !== undefined && lastRun !== undefined ? (
-            <>
+      <TapeStrip
+        points={model.points.map((point) => ({
+          x: point.x,
+          y: point.y,
+          ts: point.ts,
+          phase: point.phase,
+          share: point.share,
+        }))}
+        chartWidth={model.width}
+        chartHeight={model.height}
+        underlay={
+          <>
+            {edges.left === null ? null : (
               <div
                 className="tape-bleed tape-bleed-left"
                 aria-hidden="true"
-                style={{ height: bleedHeight, background: sessionBandFill(firstRun.phase) }}
+                style={{ height: bleedHeight, background: sessionBandFill(edges.left) }}
               />
+            )}
+            {edges.right === null ? null : (
               <div
                 className="tape-bleed tape-bleed-right"
                 aria-hidden="true"
-                style={{ height: bleedHeight, background: sessionBandFill(lastRun.phase) }}
+                style={{ height: bleedHeight, background: sessionBandFill(edges.right) }}
               />
-            </>
-          ) : null}
-          <div className="tape-rule" aria-hidden="true" style={{ top: bleedHeight }} />
-          <div className="tape-box">
+            )}
+            <div className="tape-rule" aria-hidden="true" style={{ top: bleedHeight }} />
+          </>
+        }
+      >
           <svg
             className="timeline-chart"
             viewBox={`0 0 ${model.width} ${model.height}`}
@@ -144,6 +172,16 @@ export function TimelineChart({
                 strokeWidth={2.5}
               />
             ))}
+            {isolated.map((point) => (
+              <circle
+                key={`dot-${point.ts}`}
+                className="isolated-dot"
+                cx={point.x}
+                cy={point.y}
+                r={ISOLATED_DOT_RADIUS}
+                fill="var(--nt-accent)"
+              />
+            ))}
             {model.points.map((point) => (
               <circle key={point.ts} cx={point.x} cy={point.y} r={HIT_RADIUS} fill="transparent">
                 <title>{`${formatEtStamp(point.ts)} ${phaseLabel(point.phase)} RFQ ${formatPercent(point.share)}`}</title>
@@ -186,9 +224,7 @@ export function TimelineChart({
               <span className="callout-label">{callout.label}</span>
             </p>
           ))}
-          </div>
-        </div>
-      </div>
+      </TapeStrip>
       <div className="wrap tape-meta">
         <ul className="legend">
           <li>
@@ -208,17 +244,34 @@ export function TimelineChart({
         </ul>
         <details className="pass-list">
           <summary>Pass values</summary>
-          <ol>
-            {captions.map((item, index) =>
-              item.kind === "gap" ? (
-                <li key={`gap-${index}`}>Gap, more than 45 minutes.</li>
-              ) : (
-                <li key={`${item.ts}-${index}`}>
-                  {formatEtStamp(item.ts)} {phaseLabel(item.phase)} RFQ {formatPercent(item.share)}
-                </li>
-              ),
-            )}
-          </ol>
+          <div className="pass-table-box" tabIndex={0} aria-label="Pass values">
+            <table className="pass-table">
+              <thead>
+                <tr>
+                  <th scope="col">Time (ET)</th>
+                  <th scope="col">Session</th>
+                  <th scope="col" className="num">
+                    RFQ share
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {captions.map((item, index) =>
+                  item.kind === "gap" ? (
+                    <tr key={`gap-${index}`} className="pass-gap">
+                      <td colSpan={3}>Gap, more than 45 minutes.</td>
+                    </tr>
+                  ) : (
+                    <tr key={`${item.ts}-${index}`}>
+                      <td className="mono">{formatEtAxis(item.ts)}</td>
+                      <td>{phaseLabel(item.phase)}</td>
+                      <td className="num mono">{item.share === null ? "no data" : formatShareTick(item.share)}</td>
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
+          </div>
         </details>
       </div>
     </div>

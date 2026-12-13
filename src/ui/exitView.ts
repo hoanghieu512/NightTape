@@ -1,4 +1,4 @@
-import { formatEtStamp, formatUsd } from "./format.ts";
+import { formatEtStamp, formatSellSize, formatUsd } from "./format.ts";
 import { routeLabel } from "./routeLabel.ts";
 import { phaseLabel } from "./story.ts";
 
@@ -15,12 +15,17 @@ export type LiveQuoteRow = {
   flags: string[];
 };
 
+/** Where the mark used to size the quotes came from, as `sizing.source` in the `/api/exit` body. */
+export type MarkSource = "coingecko" | "jupiter_buy_implied" | "reference";
+
 /** Benchmarks from the `/api/exit` body. Any value that is missing or not finite is null. */
 export type LiveBenchmark = {
   phase: string | null;
   cgPriceUsd: number | null;
   referencePrice: number | null;
   referenceType: string | null;
+  /** `sizing.source`, null when it is missing or not one of the three known sources. */
+  markSource: MarkSource | null;
 };
 
 export type LiveExitOk = {
@@ -74,15 +79,40 @@ function quoteRows(quotes: unknown[]): LiveQuoteRow[] {
   });
 }
 
+function markSourceOf(value: unknown): MarkSource | null {
+  return value === "coingecko" || value === "jupiter_buy_implied" || value === "reference" ? value : null;
+}
+
+/** Wording for the mark an exit cost is measured against. Null source means the table note, which covers all three. */
+export function markPhrase(source: MarkSource | null): string {
+  switch (source) {
+    case "coingecko":
+      return "the CoinGecko price";
+    case "jupiter_buy_implied":
+      return `the price implied by a ${formatSellSize(5000)} buy quote`;
+    case "reference":
+      return "the reference price";
+    default:
+      return "the mark (the CoinGecko price, or a fallback when CoinGecko has none)";
+  }
+}
+
+/** Explains the sign of an exit cost, for the mark that was actually used. */
+export function exitCostNote(source: MarkSource | null): string {
+  return `Exit cost is the gap between the quote and ${markPhrase(source)}; a negative value means the quote paid above it.`;
+}
+
 function readBenchmark(body: Record<string, unknown>): LiveBenchmark {
   const session = isRecord(body.session) ? body.session : {};
   const cg = isRecord(body.cg) ? body.cg : {};
   const reference = isRecord(body.reference) ? body.reference : {};
+  const sizing = isRecord(body.sizing) ? body.sizing : {};
   return {
     phase: typeof session.phase === "string" && session.phase !== "" ? session.phase : null,
     cgPriceUsd: numberOrNull(cg.priceUsd),
     referencePrice: numberOrNull(reference.price),
     referenceType: typeof reference.type === "string" && reference.type !== "" ? reference.type : null,
+    markSource: markSourceOf(sizing.source),
   };
 }
 
@@ -144,4 +174,12 @@ export function benchmarkLine(benchmark: LiveBenchmark): string {
     parts.push(`Reference ${formatUsd(benchmark.referencePrice)}${suffix}.`);
   }
   return parts.join(" ");
+}
+
+/** Status text after the reader cancels a running check. */
+export const EXIT_CANCELLED_MESSAGE = "Check cancelled.";
+
+/** True for the error a fetch throws when its AbortController aborts it. */
+export function isAbortError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { name?: unknown }).name === "AbortError";
 }

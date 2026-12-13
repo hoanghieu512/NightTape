@@ -86,24 +86,24 @@ export type ExitCostView = {
   unusable: boolean;
   /** Real value for a tooltip, such as "Median exit cost 99.69%". Null unless `unusable`. */
   title: string | null;
-  /** Accessible label with the real value. Null unless `unusable`. */
-  ariaLabel: string | null;
+  /** Text for a visually hidden span placed after `text`, such as " (median 99.69%)". Null unless `unusable`. */
+  hiddenText: string | null;
 };
 
 /** How a per-phase median exit cost is shown in the token table. */
 export function exitCostView(cost: number | null): ExitCostView {
   if (typeof cost !== "number" || !Number.isFinite(cost)) {
-    return { text: "-", unusable: false, title: null, ariaLabel: null };
+    return { text: "-", unusable: false, title: null, hiddenText: null };
   }
   if (isUsableExitCost(cost)) {
-    return { text: formatPercent(cost), unusable: false, title: null, ariaLabel: null };
+    return { text: formatPercent(cost), unusable: false, title: null, hiddenText: null };
   }
   const real = formatPercent(cost);
   return {
     text: NO_USABLE_QUOTE,
     unusable: true,
     title: `Median exit cost ${real}`,
-    ariaLabel: `${NO_USABLE_QUOTE}, median exit cost ${real}`,
+    hiddenText: ` (median ${real})`,
   };
 }
 

@@ -5,6 +5,8 @@ import {
   TIMELINE_SUMMARY,
   buildTimelineChart,
   findTimelineGaps,
+  isolatedPoints,
+  ISOLATED_DOT_RADIUS,
   passRfqShare,
   timelineCaptions,
   type TimelineInput,
@@ -153,5 +155,43 @@ describe("TIMELINE_SUMMARY", () => {
     expect(TIMELINE_SUMMARY.endsWith("Background bands are Regular hours, After hours, Overnight, and Weekend.")).toBe(true);
     expect(TIMELINE_SUMMARY).not.toMatch(/REGULAR|AFTER_HOURS|OVERNIGHT_CLOSED|WEEKEND/);
     expect(TIMELINE_SUMMARY.includes("!")).toBe(false);
+  });
+});
+
+describe("isolatedPoints", () => {
+  const MIN = 60 * 1000;
+
+  it("lists the only pass of a single-pass timeline", () => {
+    const model = buildTimelineChart([point(0, 3)]);
+    expect(model.points).toHaveLength(1);
+    expect(model.segments).toHaveLength(0);
+    expect(isolatedPoints(model)).toEqual(model.points);
+  });
+
+  it("lists a pass between two gaps and no pass that a segment touches", () => {
+    const model = buildTimelineChart([
+      point(0, 3),
+      point(30 * MIN, 3),
+      point(150 * MIN, 4),
+      point(270 * MIN, 5),
+      point(300 * MIN, 5),
+    ]);
+    expect(model.gaps).toHaveLength(2);
+    const isolated = isolatedPoints(model);
+    expect(isolated.map((item) => item.ts)).toEqual([at(150 * MIN)]);
+  });
+
+  it("lists a pass whose neighbours have no share", () => {
+    const model = buildTimelineChart([point(0, 3), point(30 * MIN, 0, 0), point(60 * MIN, 3), point(90 * MIN, 3)]);
+    expect(isolatedPoints(model).map((item) => item.ts)).toEqual([at(0)]);
+  });
+
+  it("is empty for a connected line and for no data", () => {
+    expect(isolatedPoints(buildTimelineChart([point(0, 3), point(30 * MIN, 4), point(60 * MIN, 2)]))).toEqual([]);
+    expect(isolatedPoints(buildTimelineChart([]))).toEqual([]);
+  });
+
+  it("draws the dot at 3.5 chart units", () => {
+    expect(ISOLATED_DOT_RADIUS).toBe(3.5);
   });
 });

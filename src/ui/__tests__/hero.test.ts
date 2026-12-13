@@ -16,12 +16,66 @@ describe("isNightPhase", () => {
 });
 
 describe("comparisonPhase", () => {
-  it("uses overnight when the current phase is regular, otherwise the current phase", () => {
-    expect(comparisonPhase("REGULAR")).toBe("OVERNIGHT_CLOSED");
-    expect(comparisonPhase("AFTER_HOURS")).toBe("AFTER_HOURS");
-    expect(comparisonPhase("OVERNIGHT_CLOSED")).toBe("OVERNIGHT_CLOSED");
-    expect(comparisonPhase("WEEKEND")).toBe("WEEKEND");
-    expect(comparisonPhase("PRE_MARKET")).toBe("PRE_MARKET");
+  const shares = (after: number | null, overnight: number | null, weekend: number | null) => ({
+    REGULAR: { shareWithRfq: 0.711 },
+    AFTER_HOURS: { shareWithRfq: after },
+    OVERNIGHT_CLOSED: { shareWithRfq: overnight },
+    WEEKEND: { shareWithRfq: weekend },
+  });
+
+  it("returns the committed-data winner, the weekend", () => {
+    expect(comparisonPhase(shares(0.7, 0.478, 0.467))).toBe("WEEKEND");
+  });
+
+  it("lets each night phase win when it has the lowest share", () => {
+    expect(comparisonPhase(shares(0.3, 0.5, 0.6))).toBe("AFTER_HOURS");
+    expect(comparisonPhase(shares(0.6, 0.3, 0.5))).toBe("OVERNIGHT_CLOSED");
+    expect(comparisonPhase(shares(0.6, 0.5, 0.3))).toBe("WEEKEND");
+  });
+
+  it("breaks ties in favour of the weekend, then overnight, then after hours", () => {
+    expect(comparisonPhase(shares(0.4, 0.4, 0.4))).toBe("WEEKEND");
+    expect(comparisonPhase(shares(0.4, 0.4, 0.9))).toBe("OVERNIGHT_CLOSED");
+    expect(comparisonPhase(shares(0.4, 0.9, 0.4))).toBe("WEEKEND");
+    expect(comparisonPhase(shares(0.4, 0.9, 0.9))).toBe("AFTER_HOURS");
+  });
+
+  it("skips night phases without a finite share", () => {
+    expect(comparisonPhase(shares(0.5, null, null))).toBe("AFTER_HOURS");
+    expect(comparisonPhase({ OVERNIGHT_CLOSED: { shareWithRfq: 0.5 }, WEEKEND: { shareWithRfq: Number.NaN } })).toBe(
+      "OVERNIGHT_CLOSED",
+    );
+  });
+
+  it("is null when no night phase has a share", () => {
+    expect(comparisonPhase({})).toBeNull();
+    expect(comparisonPhase(shares(null, null, null))).toBeNull();
+    expect(comparisonPhase({ REGULAR: { shareWithRfq: 0.7 } })).toBeNull();
+  });
+
+  it("ignores REGULAR and phases that were never recorded as night", () => {
+    expect(
+      comparisonPhase({
+        REGULAR: { shareWithRfq: 0.01 },
+        PRE_MARKET: { shareWithRfq: 0.02 },
+        MARKET_HOLIDAY: { shareWithRfq: 0.03 },
+        UNKNOWN: { shareWithRfq: 0.04 },
+        AFTER_HOURS: { shareWithRfq: 0.7 },
+      }),
+    ).toBe("AFTER_HOURS");
+  });
+});
+
+describe("heroSentence with a null comparison phase", () => {
+  it("shows only the regular-hours share and never a dash", () => {
+    const text = heroSentence(day, undefined, null);
+    expect(text).toBe(
+      "In regular hours, 71% of tokens get a market-maker quote. The comparison period has no recorded $25,000 sample.",
+    );
+    expect(text).not.toMatch(/(^|\s)-(\s|[.,%]|$)/);
+    expect(heroSentence(undefined, undefined, null)).toBe(
+      "No $25,000 sell sample is recorded for regular hours or the comparison period.",
+    );
   });
 });
 

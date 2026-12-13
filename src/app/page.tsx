@@ -48,7 +48,7 @@ export default async function HomePage() {
             panelsLabel: `Exit cost by session for ${picked.tokenSymbol}, $25,000 sell`,
           }
         : {
-            headline: fallbackHeadlineParts(summary.headline, session.phase),
+            headline: fallbackHeadlineParts(summary.headline),
             panels: fallbackPanels(summary.headline),
             caption: ruleCaption("fallback", tokens.length),
             panelsLabel: "RFQ share by session across all tokens, $25,000 sell",
@@ -78,9 +78,9 @@ export default async function HomePage() {
             </>
           )}
           <div className="story-bottom">
-            {summary === null ? null : (
+            {summary === null || picked === null ? null : (
               <p className="token-sentence">
-                <CopyText parts={tokenSentenceParts(summary.headline, session.phase, tokens.length)} />
+                <CopyText parts={tokenSentenceParts(summary.headline, tokens.length)} />
               </p>
             )}
             <ExitCheckPanel options={options} initialMint={initialMint(options, picked === null ? null : picked.mint)} />
@@ -97,7 +97,7 @@ export default async function HomePage() {
           ) : (
             <TimelineChart
               entries={summary.timeline}
-              callouts={tapeCallouts(summary.headline, session.phase)}
+              callouts={tapeCallouts(summary.headline)}
               caption={tapeCaption(tokens.length, summary.meta.passes)}
             />
           )}

@@ -66,7 +66,7 @@ describe("sessionCellView", () => {
       noRoute: true,
       unusable: false,
       costTitle: null,
-      costAriaLabel: null,
+      costHiddenText: null,
       rfqLabel: null,
       rfqCount: 0,
       okCount: 0,
@@ -79,7 +79,7 @@ describe("sessionCellView", () => {
       noRoute: false,
       unusable: false,
       costTitle: null,
-      costAriaLabel: null,
+      costHiddenText: null,
       rfqLabel: "RFQ 1/2",
       rfqCount: 1,
       okCount: 2,
@@ -92,7 +92,7 @@ describe("sessionCellView", () => {
       noRoute: false,
       unusable: true,
       costTitle: "Median exit cost 99.69%",
-      costAriaLabel: "no usable quote, median exit cost 99.69%",
+      costHiddenText: " (median 99.69%)",
       rfqLabel: "RFQ 0/3",
       rfqCount: 0,
       okCount: 3,
@@ -115,7 +115,7 @@ describe("sessionCellView", () => {
       noRoute: false,
       unusable: false,
       costTitle: null,
-      costAriaLabel: null,
+      costHiddenText: null,
       rfqLabel: null,
       rfqCount: 0,
       okCount: 0,
@@ -269,7 +269,7 @@ describe("visibleTokenRows", () => {
 describe("tokenTableCaption", () => {
   it("names the visible count and the sort", () => {
     expect(tokenTableCaption(15, 90)).toBe(
-      "15 of 90 tokens, largest gap between regular hours and the worst night median exit cost first. Tokens with no comparable median are last. Exit cost is the gap between the quote and the CoinGecko price; a negative value means the quote paid above it. Exit costs beyond 10% mean the quote returns almost nothing; they are shown as no usable quote.",
+      "15 of 90 tokens, largest gap between regular hours and the worst night median exit cost first. Tokens with no comparable median are last. Exit cost is the gap between the quote and the mark (the CoinGecko price, or a fallback when CoinGecko has none); a negative value means the quote paid above it. Exit costs beyond 10% either way are shown as no usable quote; hover a cell for the recorded median.",
     );
     expect(tokenTableCaption(4, 4).startsWith("4 tokens,")).toBe(true);
   });

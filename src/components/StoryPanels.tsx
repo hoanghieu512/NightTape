@@ -32,7 +32,7 @@ export function StoryPanels({ panels, label }: { panels: readonly StoryPanel[]; 
         <li key={panel.phase} className={`band-panel band-${sessionBandName(panel.phase)}`}>
           <p className="panel-phase">{panel.label}</p>
           <div className="panel-track" aria-hidden="true">
-            <span className="panel-bar" style={barStyle(panel.barPercent)} />
+            {panel.tone === "none" ? null : <span className="panel-bar" style={barStyle(panel.barPercent)} />}
           </div>
           <p className="panel-value mono">{panel.value}</p>
           <p className="panel-detail mono">

@@ -5,6 +5,7 @@ import {
   EXIT_UNREADABLE_MESSAGE,
   benchmarkLine,
   exitCaption,
+  exitCostNote,
   interpretExitHttp,
 } from "../exitView.ts";
 
@@ -147,6 +148,48 @@ describe("exitCaption", () => {
   });
 });
 
+describe("exitCostNote", () => {
+  it("names the mark that was actually used", () => {
+    expect(exitCostNote("coingecko")).toBe(
+      "Exit cost is the gap between the quote and the CoinGecko price; a negative value means the quote paid above it.",
+    );
+    expect(exitCostNote("jupiter_buy_implied")).toBe(
+      "Exit cost is the gap between the quote and the price implied by a $5,000 buy quote; a negative value means the quote paid above it.",
+    );
+    expect(exitCostNote("reference")).toBe(
+      "Exit cost is the gap between the quote and the reference price; a negative value means the quote paid above it.",
+    );
+  });
+
+  it("uses the general wording when the source is unknown", () => {
+    expect(exitCostNote(null)).toBe(
+      "Exit cost is the gap between the quote and the mark (the CoinGecko price, or a fallback when CoinGecko has none); a negative value means the quote paid above it.",
+    );
+  });
+
+  it("chooses the note from the body's sizing.source", () => {
+    const view = interpretExitHttp(200, {
+      status: "OK",
+      fromCache: false,
+      fetchedAt,
+      quotes: [],
+      sizing: { priceUsd: 12.5, source: "jupiter_buy_implied" },
+    });
+    expect(view.ok).toBe(true);
+    if (!view.ok) return;
+    expect(exitCostNote(view.benchmark.markSource)).toContain("the price implied by a $5,000 buy quote");
+    expect(exitCostNote(view.benchmark.markSource)).not.toContain("CoinGecko");
+  });
+
+  it("keeps raw source codes and em dashes out of the copy", () => {
+    for (const source of ["coingecko", "jupiter_buy_implied", "reference", null] as const) {
+      const note = exitCostNote(source);
+      expect(note).not.toMatch(/jupiter_buy_implied|[A-Z]+_[A-Z]+/);
+      expect(note.includes("\u2014")).toBe(false);
+    }
+  });
+});
+
 describe("benchmark", () => {
   const base = { status: "OK", fromCache: false, fetchedAt, quotes: [] };
 
@@ -167,6 +210,7 @@ describe("benchmark", () => {
       cgPriceUsd: 338.12,
       referencePrice: 338.65,
       referenceType: "LAST_OFFICIAL_CLOSE",
+      markSource: null,
     });
     expect(benchmarkLine(benchmark)).toBe(
       "Session: Weekend. CoinGecko price $338.12. Reference $338.65 (last official close).",
@@ -186,7 +230,13 @@ describe("benchmark", () => {
 
   it("leaves out the parts that are missing", () => {
     const benchmark = benchmarkOf({ session: { phase: "AFTER_HOURS" }, cg: { priceUsd: 5 }, reference: null });
-    expect(benchmark).toEqual({ phase: "AFTER_HOURS", cgPriceUsd: 5, referencePrice: null, referenceType: null });
+    expect(benchmark).toEqual({
+      phase: "AFTER_HOURS",
+      cgPriceUsd: 5,
+      referencePrice: null,
+      referenceType: null,
+      markSource: null,
+    });
     expect(benchmarkLine(benchmark)).toBe("Session: After hours. CoinGecko price $5.00.");
   });
 
@@ -196,14 +246,31 @@ describe("benchmark", () => {
       cg: { priceUsd: "338" },
       reference: { price: Number.NaN, type: 7 },
     });
-    expect(benchmark).toEqual({ phase: null, cgPriceUsd: null, referencePrice: null, referenceType: null });
+    expect(benchmark).toEqual({
+      phase: null,
+      cgPriceUsd: null,
+      referencePrice: null,
+      referenceType: null,
+      markSource: null,
+    });
     expect(benchmarkLine(benchmark)).toBe("");
     expect(benchmarkOf({ cg: [], reference: { price: null } })).toEqual({
       phase: null,
       cgPriceUsd: null,
       referencePrice: null,
       referenceType: null,
+      markSource: null,
     });
+  });
+
+  it("reads the mark source from sizing.source and ignores unknown values", () => {
+    for (const source of ["coingecko", "jupiter_buy_implied", "reference"] as const) {
+      expect(benchmarkOf({ sizing: { priceUsd: 10, source } }).markSource).toBe(source);
+    }
+    expect(benchmarkOf({ sizing: { priceUsd: 10, source: "other" } }).markSource).toBeNull();
+    expect(benchmarkOf({ sizing: { priceUsd: null, source: null } }).markSource).toBeNull();
+    expect(benchmarkOf({ sizing: "coingecko" }).markSource).toBeNull();
+    expect(benchmarkOf({}).markSource).toBeNull();
   });
 
   it("never shows a raw phase code", () => {

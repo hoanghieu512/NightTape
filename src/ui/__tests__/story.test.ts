@@ -239,7 +239,7 @@ describe("exitCostView", () => {
   });
 
   it("shows the percent inside the limit", () => {
-    expect(exitCostView(0.0335)).toEqual({ text: "3.35%", unusable: false, title: null, ariaLabel: null });
+    expect(exitCostView(0.0335)).toEqual({ text: "3.35%", unusable: false, title: null, hiddenText: null });
     expect(exitCostView(-0.02)).toMatchObject({ text: "-2.00%", unusable: false });
     expect(exitCostView(0.1)).toMatchObject({ text: "10.00%", unusable: false });
   });
@@ -249,13 +249,13 @@ describe("exitCostView", () => {
       text: NO_USABLE_QUOTE,
       unusable: true,
       title: "Median exit cost 99.69%",
-      ariaLabel: "no usable quote, median exit cost 99.69%",
+      hiddenText: " (median 99.69%)",
     });
     expect(exitCostView(-0.1001)).toMatchObject({ text: "no usable quote", title: "Median exit cost -10.01%" });
   });
 
   it("shows a dash when there is no median", () => {
-    expect(exitCostView(null)).toEqual({ text: "-", unusable: false, title: null, ariaLabel: null });
+    expect(exitCostView(null)).toEqual({ text: "-", unusable: false, title: null, hiddenText: null });
     expect(exitCostView(Number.NaN).text).toBe("-");
   });
 });

@@ -24,28 +24,26 @@ function Band({ phase, stats }: { phase: string; stats: PhaseHeadline | undefine
 }
 
 export function HeroCompare({
-  currentPhase,
   headline,
   firstTs,
   lastTs,
   passes,
 }: {
-  currentPhase: string;
   headline: Record<string, PhaseHeadline>;
   firstTs: string | null;
   lastTs: string | null;
   passes: number;
 }) {
-  const otherPhase = comparisonPhase(currentPhase);
+  const otherPhase = comparisonPhase(headline);
   const regular = headline.REGULAR;
-  const other = headline[otherPhase];
+  const other = otherPhase === null ? undefined : headline[otherPhase];
   return (
     <>
       <p>For a $25,000 sell.</p>
       <div className="hero-card">
         <div className="hero-split">
           <Band phase="REGULAR" stats={regular} />
-          <Band phase={otherPhase} stats={other} />
+          {otherPhase === null ? null : <Band phase={otherPhase} stats={other} />}
         </div>
         <div className="hero-note">
           <p className="hero-sentence">{heroSentence(regular, other, otherPhase)}</p>

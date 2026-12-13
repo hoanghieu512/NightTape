@@ -23,6 +23,14 @@ const headline = {
   WEEKEND: { tokens: 90, shareWithRfq: 0.466667, shareWithNoOkQuote: 0.16 },
 };
 
+/** The same data plus phases that were never recorded as night. They must change nothing. */
+const withPreMarket = {
+  ...headline,
+  PRE_MARKET: { tokens: 90, shareWithRfq: 0.01, shareWithNoOkQuote: 0.9 },
+  MARKET_HOLIDAY: { tokens: 90, shareWithRfq: 0.02, shareWithNoOkQuote: 0.9 },
+  UNKNOWN: { tokens: 90, shareWithRfq: 0.03, shareWithNoOkQuote: 0.9 },
+};
+
 function avgox() {
   const cell = (cost: number, rfq: number, samples: number) => ({ "25000": { medianExitCost: cost, rfq, samples } });
   const picked = pickStoryToken([
@@ -47,11 +55,14 @@ function allCopy(): string[] {
   const token = avgox();
   return [
     partsToText(storyHeadlineParts(token)),
-    partsToText(fallbackHeadlineParts(headline, "WEEKEND")),
-    partsToText(fallbackHeadlineParts(headline, "REGULAR")),
-    partsToText(tokenSentenceParts(headline, "WEEKEND", 90)),
-    partsToText(tokenSentenceParts(headline, "REGULAR", 90)),
-    partsToText(tokenSentenceParts({}, "WEEKEND", 90)),
+    partsToText(fallbackHeadlineParts(headline)),
+    partsToText(fallbackHeadlineParts(withPreMarket)),
+    partsToText(fallbackHeadlineParts({ REGULAR: headline.REGULAR })),
+    partsToText(fallbackHeadlineParts({})),
+    partsToText(tokenSentenceParts(headline, 90)),
+    partsToText(tokenSentenceParts(withPreMarket, 90)),
+    partsToText(tokenSentenceParts({ REGULAR: headline.REGULAR }, 90)),
+    partsToText(tokenSentenceParts({}, 90)),
     ruleCaption("token", 90),
     ruleCaption("fallback", 90),
     sourceLine("2026-12-11T14:50:00Z", "2026-12-12T12:07:00Z", 41),
@@ -99,13 +110,37 @@ describe("storyHeadlineParts", () => {
 });
 
 describe("fallbackHeadlineParts", () => {
-  it("compares the RFQ share of regular hours with the comparison phase", () => {
-    expect(partsToText(fallbackHeadlineParts(headline, "WEEKEND"))).toBe(
+  it("compares the RFQ share of regular hours with the lowest night phase", () => {
+    expect(partsToText(fallbackHeadlineParts(headline))).toBe(
       "For a $25k sell, 71% of tokens get a market-maker quote in regular hours. On the weekend, 47% do.",
     );
-    expect(partsToText(fallbackHeadlineParts(headline, "REGULAR"))).toBe(
-      "For a $25k sell, 71% of tokens get a market-maker quote in regular hours. Overnight, 48% do.",
+  });
+
+  it("does not change for phases that were never recorded as night", () => {
+    expect(partsToText(fallbackHeadlineParts(withPreMarket))).toBe(partsToText(fallbackHeadlineParts(headline)));
+  });
+
+  it("follows the data: another night phase can be the lowest", () => {
+    const low = { ...headline, AFTER_HOURS: { tokens: 90, shareWithRfq: 0.3 } };
+    expect(partsToText(fallbackHeadlineParts(low))).toBe(
+      "For a $25k sell, 71% of tokens get a market-maker quote in regular hours. After hours, 30% do.",
     );
+  });
+
+  it("shows only the regular-hours share when no night phase has one, with no dash", () => {
+    const text = partsToText(fallbackHeadlineParts({ REGULAR: headline.REGULAR }));
+    expect(text).toBe("For a $25k sell, 71% of tokens get a market-maker quote in regular hours.");
+    expect(text).not.toMatch(/(^|\s)-(\s|[.,%]|$)/);
+  });
+
+  it("shows only the night share when regular hours have none", () => {
+    expect(partsToText(fallbackHeadlineParts({ WEEKEND: headline.WEEKEND }))).toBe(
+      "For a $25k sell, 47% of tokens get a market-maker quote on the weekend.",
+    );
+  });
+
+  it("says no sample is recorded when nothing is available", () => {
+    expect(partsToText(fallbackHeadlineParts({}))).toBe("No $25k sell sample is recorded yet.");
   });
 });
 
@@ -124,39 +159,81 @@ describe("noQuoteCount", () => {
 
 describe("tokenSentenceParts", () => {
   it("writes the 90-token sentence with formatted shares and the no-quote count", () => {
-    expect(partsToText(tokenSentenceParts(headline, "WEEKEND", 90))).toBe(
+    expect(partsToText(tokenSentenceParts(headline, 90))).toBe(
       "Not just one token. Across all 90, a market-maker quote drops from 71% of tokens in regular hours to 47% on the weekend, and 14 get no sell quote.",
     );
   });
 
-  it("compares with overnight while the session is regular", () => {
-    expect(partsToText(tokenSentenceParts(headline, "REGULAR", 90))).toBe(
-      "Not just one token. Across all 90, a market-maker quote drops from 71% of tokens in regular hours to 48% overnight, and 14 get no sell quote.",
+  it("does not change for phases that were never recorded as night", () => {
+    expect(partsToText(tokenSentenceParts(withPreMarket, 90))).toBe(partsToText(tokenSentenceParts(headline, 90)));
+  });
+
+  it("compares with the lowest night phase, whichever it is", () => {
+    const overnightLowest = {
+      ...headline,
+      OVERNIGHT_CLOSED: { tokens: 90, shareWithRfq: 0.3, shareWithNoOkQuote: 0.155556 },
+    };
+    expect(partsToText(tokenSentenceParts(overnightLowest, 90))).toBe(
+      "Not just one token. Across all 90, a market-maker quote drops from 71% of tokens in regular hours to 30% overnight, and 14 get no sell quote.",
     );
   });
 
   it("marks the three figures as numbers", () => {
-    const nums = tokenSentenceParts(headline, "WEEKEND", 90)
+    const nums = tokenSentenceParts(headline, 90)
       .filter((part) => part.num === true)
       .map((part) => part.text);
     expect(nums).toEqual(["71%", "47%", "14"]);
   });
 
-  it("does not say drops when the share goes up", () => {
-    const up = { ...headline, WEEKEND: { tokens: 90, shareWithRfq: 0.9, shareWithNoOkQuote: 0 } };
-    const text = partsToText(tokenSentenceParts(up, "WEEKEND", 90));
-    expect(text).toContain("goes from 71%");
+  it("says rises from when the share goes up", () => {
+    const up = { REGULAR: headline.REGULAR, WEEKEND: { tokens: 90, shareWithRfq: 0.9, shareWithNoOkQuote: 0 } };
+    const text = partsToText(tokenSentenceParts(up, 90));
+    expect(text).toContain("rises from 71%");
+    expect(text).not.toContain("drops");
     expect(text).toContain("to 90% on the weekend");
     expect(text).toContain("all of them still get a sell quote");
   });
 
+  it("says drops from when the whole percent is lower", () => {
+    const text = partsToText(tokenSentenceParts(headline, 90));
+    expect(text).toContain("drops from 71%");
+    expect(text).not.toContain("rises");
+  });
+
+  it("says stays at when the formatted percents are equal, even if the raw shares differ", () => {
+    const same = {
+      REGULAR: { tokens: 90, shareWithRfq: 0.704, shareWithNoOkQuote: 0.04 },
+      WEEKEND: { tokens: 90, shareWithRfq: 0.701, shareWithNoOkQuote: 0.1 },
+    };
+    const text = partsToText(tokenSentenceParts(same, 90));
+    expect(text).toBe(
+      "Not just one token. Across all 90, a market-maker quote stays at 70% of tokens in regular hours and on the weekend, and 9 get no sell quote.",
+    );
+    expect(text).not.toMatch(/drops|rises/);
+    const nums = tokenSentenceParts(same, 90)
+      .filter((part) => part.num === true)
+      .map((part) => part.text);
+    expect(nums).toEqual(["70%", "9"]);
+    const higher = {
+      REGULAR: { tokens: 90, shareWithRfq: 0.706, shareWithNoOkQuote: 0.04 },
+      WEEKEND: { tokens: 90, shareWithRfq: 0.709, shareWithNoOkQuote: 0.1 },
+    };
+    expect(partsToText(tokenSentenceParts(higher, 90))).toContain("stays at 71%");
+  });
+
   it("uses the singular for one token", () => {
     const one = { ...headline, WEEKEND: { tokens: 90, shareWithRfq: 0.4, shareWithNoOkQuote: 0.011 } };
-    expect(partsToText(tokenSentenceParts(one, "WEEKEND", 90))).toMatch(/, and 1 gets no sell quote\.$/);
+    expect(partsToText(tokenSentenceParts(one, 90))).toMatch(/, and 1 gets no sell quote\.$/);
+  });
+
+  it("gives only the regular-hours share when no night phase has one, with no dash", () => {
+    const text = partsToText(tokenSentenceParts({ REGULAR: headline.REGULAR }, 90));
+    expect(text).toBe("Not just one token. Across all 90, a market-maker quote reaches 71% of tokens in regular hours.");
+    expect(text).not.toMatch(/(^|\s)-(\s|[.,%]|$)/);
   });
 
   it("names missing data instead of inventing numbers", () => {
-    expect(partsToText(tokenSentenceParts({}, "WEEKEND", 90))).toBe(
+    expect(partsToText(tokenSentenceParts({}, 90))).toBe(
       "Not just one token. Across all 90, the recorded $25,000 sample is incomplete for regular hours or the comparison period.",
     );
   });

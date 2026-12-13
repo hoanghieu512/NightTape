@@ -44,17 +44,36 @@ export function storyHeadlineParts(token: StoryToken): CopyPart[] {
   ];
 }
 
-/** Headline when no token meets the rule: the 90-token RFQ shares, regular hours against the comparison phase. */
-export function fallbackHeadlineParts(
-  headline: Record<string, ShareInput | undefined>,
-  currentPhase: string,
-): CopyPart[] {
-  const other = comparisonPhase(currentPhase);
+/**
+ * Headline when no token meets the rule: the 90-token RFQ shares, regular hours against the comparison phase.
+ * A side without a share is left out, so no figure is ever replaced by a dash.
+ */
+export function fallbackHeadlineParts(headline: Record<string, ShareInput | undefined>): CopyPart[] {
+  const other = comparisonPhase(headline);
+  const dayShare = finiteShare(headline.REGULAR?.shareWithRfq);
+  const nightShare = other === null ? null : finiteShare(headline[other]?.shareWithRfq);
+  if (dayShare === null && (other === null || nightShare === null)) {
+    return [{ text: "No $25k sell sample is recorded yet." }];
+  }
+  if (dayShare === null && other !== null) {
+    return [
+      { text: "For a $25k sell, " },
+      { text: formatShare(nightShare), num: true },
+      { text: ` of tokens get a market-maker quote ${phaseName(other)}.` },
+    ];
+  }
+  if (other === null || nightShare === null) {
+    return [
+      { text: "For a $25k sell, " },
+      { text: formatShare(dayShare), num: true },
+      { text: ` of tokens get a market-maker quote in ${phaseName("REGULAR")}.` },
+    ];
+  }
   return [
     { text: "For a $25k sell, " },
-    { text: formatShare(finiteShare(headline.REGULAR?.shareWithRfq)), num: true },
+    { text: formatShare(dayShare), num: true },
     { text: ` of tokens get a market-maker quote in ${phaseName("REGULAR")}. ${capitalise(phaseName(other))}, ` },
-    { text: formatShare(finiteShare(headline[other]?.shareWithRfq)), num: true },
+    { text: formatShare(nightShare), num: true },
     { text: " do." },
   ];
 }
@@ -70,34 +89,48 @@ export function noQuoteCount(stats: ShareInput | undefined): number | null {
 /**
  * "Not just one token. Across all N, a market-maker quote drops from X of tokens in regular hours
  * to Y on the weekend, and Z get no sell quote."
+ * The verb follows the formatted whole percents, so 70% against 70% reads "stays at". With no comparison phase the
+ * sentence gives the regular-hours share only. Used on the token path; the fallback headline already shows the shares.
  */
 export function tokenSentenceParts(
   headline: Record<string, ShareInput | undefined>,
-  currentPhase: string,
   tokenCount: number,
 ): CopyPart[] {
-  const otherPhase = comparisonPhase(currentPhase);
-  const regular = headline.REGULAR;
-  const other = headline[otherPhase];
-  const dayShare = finiteShare(regular?.shareWithRfq);
-  const nightShare = finiteShare(other?.shareWithRfq);
+  const otherPhase = comparisonPhase(headline);
+  const dayShare = finiteShare(headline.REGULAR?.shareWithRfq);
+  const nightShare = otherPhase === null ? null : finiteShare(headline[otherPhase]?.shareWithRfq);
   const lead = `Not just one token. Across all ${tokenCount}, `;
-  if (dayShare === null || nightShare === null) {
+  if (dayShare === null) {
     return [
       {
         text: `${lead}the recorded $25,000 sample is incomplete for regular hours or the comparison period.`,
       },
     ];
   }
-  const verb = nightShare < dayShare ? "drops from" : "goes from";
-  const parts: CopyPart[] = [
-    { text: `${lead}a market-maker quote ${verb} ` },
-    { text: formatShare(dayShare), num: true },
-    { text: ` of tokens in ${phaseName("REGULAR")} to ` },
-    { text: formatShare(nightShare), num: true },
-    { text: ` ${phaseName(otherPhase)}` },
-  ];
-  const count = noQuoteCount(other);
+  const dayText = formatShare(dayShare);
+  if (otherPhase === null || nightShare === null) {
+    return [
+      { text: `${lead}a market-maker quote reaches ` },
+      { text: dayText, num: true },
+      { text: ` of tokens in ${phaseName("REGULAR")}.` },
+    ];
+  }
+  const nightText = formatShare(nightShare);
+  const parts: CopyPart[] =
+    nightText === dayText
+      ? [
+          { text: `${lead}a market-maker quote stays at ` },
+          { text: dayText, num: true },
+          { text: ` of tokens in ${phaseName("REGULAR")} and ${phaseName(otherPhase)}` },
+        ]
+      : [
+          { text: `${lead}a market-maker quote ${nightShare < dayShare ? "drops" : "rises"} from ` },
+          { text: dayText, num: true },
+          { text: ` of tokens in ${phaseName("REGULAR")} to ` },
+          { text: nightText, num: true },
+          { text: ` ${phaseName(otherPhase)}` },
+        ];
+  const count = noQuoteCount(headline[otherPhase]);
   if (count === null) {
     parts.push({ text: "." });
   } else if (count === 0) {

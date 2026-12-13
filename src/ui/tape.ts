@@ -40,6 +40,10 @@ const CALLOUT_GAP = 2;
 const CALLOUT_TOP_CLEAR = 15;
 /** Points just outside the span still count, so a point on the edge never touches the figure. */
 const CALLOUT_EDGE_MARGIN = 6;
+/** Narrowest span a callout needs, in CSS pixels at the 1000px minimum canvas. Below it the callout is not pinned. */
+export const CALLOUT_MIN_SPAN_PX = 160;
+/** How far a run edge may sit from the plot edge and still count as touching it, in chart units. */
+const EDGE_TOLERANCE = 0.5;
 /** Sizes tried for the big figure, largest first. */
 const CALLOUT_VALUE_SCALES = [1, 0.75, 0.5] as const;
 /**
@@ -88,16 +92,47 @@ export function bandRuns(model: Pick<TimelineChartModel, "bands">): BandRun[] {
   return runs;
 }
 
-/** Stretches the first run to the left edge and the last run to the right edge, so the strip is full-bleed. */
-export function fullBleedRuns(runs: readonly BandRun[], chartWidth: number): BandRun[] {
+/**
+ * Stretches the first run to the left edge and the last run to the right edge, so the strip is full-bleed.
+ * A run is only stretched when it touches that edge of the plot (within 0.5 units). A gap rectangle between
+ * the run and the edge keeps the run where it is.
+ */
+export function fullBleedRuns(
+  runs: readonly BandRun[],
+  chartWidth: number,
+  plot: Pick<TimelineChartModel["plot"], "x" | "width">,
+): BandRun[] {
   const copy = runs.map((run) => ({ ...run }));
   const first = copy[0];
   const last = copy[copy.length - 1];
   if (first === undefined || last === undefined) return copy;
-  first.width += first.x;
-  first.x = 0;
-  last.width = chartWidth - last.x;
+  if (Math.abs(first.x - plot.x) <= EDGE_TOLERANCE) {
+    first.width += first.x;
+    first.x = 0;
+  }
+  if (Math.abs(last.x + last.width - (plot.x + plot.width)) <= EDGE_TOLERANCE) {
+    last.width = chartWidth - last.x;
+  }
   return copy;
+}
+
+/**
+ * Phase of the band that touches the left plot edge and of the band that touches the right plot edge.
+ * Null on a side where a gap (or nothing) sits between the plot edge and the nearest band, so no bleed is drawn there.
+ */
+export function edgeBandPhases(
+  runs: readonly BandRun[],
+  plot: Pick<TimelineChartModel["plot"], "x" | "width">,
+): { left: string | null; right: string | null } {
+  const first = runs[0];
+  const last = runs[runs.length - 1];
+  return {
+    left: first !== undefined && Math.abs(first.x - plot.x) <= EDGE_TOLERANCE ? first.phase : null,
+    right:
+      last !== undefined && Math.abs(last.x + last.width - (plot.x + plot.width)) <= EDGE_TOLERANCE
+        ? last.phase
+        : null,
+  };
 }
 
 function labelWidth(text: string, fontSize: number): number {
@@ -170,7 +205,7 @@ export function bandLabels(
 }
 
 /** The two pinned call-outs: REGULAR and the comparison phase, from the headline RFQ shares. */
-export function tapeCallouts(headline: Record<string, ShareInput | undefined>, currentPhase: string): TapeCallout[] {
+export function tapeCallouts(headline: Record<string, ShareInput | undefined>): TapeCallout[] {
   const callouts: TapeCallout[] = [];
   const regular = headline.REGULAR?.shareWithRfq;
   if (typeof regular === "number" && Number.isFinite(regular)) {
@@ -180,9 +215,9 @@ export function tapeCallouts(headline: Record<string, ShareInput | undefined>, c
       label: `with an RFQ quote in ${phaseName("REGULAR")}`,
     });
   }
-  const otherPhase = comparisonPhase(currentPhase);
-  const share = headline[otherPhase]?.shareWithRfq;
-  if (typeof share === "number" && Number.isFinite(share)) {
+  const otherPhase = comparisonPhase(headline);
+  const share = otherPhase === null ? undefined : headline[otherPhase]?.shareWithRfq;
+  if (otherPhase !== null && typeof share === "number" && Number.isFinite(share)) {
     callouts.push({
       phase: otherPhase,
       value: formatShare(share),
@@ -221,10 +256,12 @@ function lineYsUnder(model: TimelineChartModel, from: number, to: number): numbe
  * Clearance is taken from the line and every point under the callout's whole horizontal span, so the figure and
  * its label do not touch the line. Below the line when there is room, above it otherwise. When neither side has
  * room for the full size the figure is scaled down. `label` lets the height allow for a wrapped label.
- * Null when the phase has no band.
+ * Null when the phase has no band, when the span is narrower than `CALLOUT_MIN_SPAN_PX` CSS pixels at the minimum
+ * canvas width, or when even the smallest size does not fit above or below the line. The caller then shows the
+ * callout in the static row.
  */
 export function calloutPlacement(model: TimelineChartModel, phase: string, label = ""): CalloutPlacement | null {
-  const runs = fullBleedRuns(bandRuns(model), model.width).filter((run) => run.phase === phase);
+  const runs = fullBleedRuns(bandRuns(model), model.width, model.plot).filter((run) => run.phase === phase);
   let run: BandRun | undefined;
   for (const candidate of runs) if (run === undefined || candidate.width > run.width) run = candidate;
   if (run === undefined) return null;
@@ -232,6 +269,9 @@ export function calloutPlacement(model: TimelineChartModel, phase: string, label
   const inset = Math.max(CALLOUT_MIN_INSET, CALLOUT_INSET_SHARE * run.width);
   const left = Math.min(Math.max(run.x, model.plot.x) + inset, end);
   const span = Math.max(0, end - left);
+  const pxToUnits = model.width / CALLOUT_MIN_CANVAS_PX;
+  const spanPx = span / pxToUnits;
+  if (spanPx < CALLOUT_MIN_SPAN_PX) return null;
   const base = {
     leftPercent: (left / model.width) * 100,
     maxWidthPercent: (span / model.width) * 100,
@@ -243,8 +283,6 @@ export function calloutPlacement(model: TimelineChartModel, phase: string, label
   const highest = Math.min(...ys);
   const plotBottom = ((model.plot.y + model.plot.height) / model.height) * 100;
 
-  const pxToUnits = model.width / CALLOUT_MIN_CANVAS_PX;
-  const spanPx = span / pxToUnits;
   const labelLines = Math.max(1, Math.ceil((label.length * CALLOUT_LABEL_CHAR_PX) / Math.max(spanPx, 1)));
   const heightAt = (scale: number): number =>
     (((CALLOUT_VALUE_LINE_PX * scale + CALLOUT_ROW_GAP_PX + CALLOUT_LABEL_LINE_PX * labelLines) * pxToUnits) /
@@ -266,6 +304,5 @@ export function calloutPlacement(model: TimelineChartModel, phase: string, label
     if (heightAt(scale) <= roomBelow) return below(scale);
     if (heightAt(scale) <= roomAbove) return above(scale);
   }
-  const smallest = CALLOUT_VALUE_SCALES[CALLOUT_VALUE_SCALES.length - 1] ?? 1;
-  return roomBelow >= roomAbove ? below(smallest) : above(smallest);
+  return null;
 }
