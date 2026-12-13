@@ -64,8 +64,12 @@ describe("sessionCellView", () => {
     expect(sessionCellView(size({ ok: 0, rfq: 0, noRoute: 3, medianExitCost: null }))).toEqual({
       costLabel: "NO_ROUTE",
       noRoute: true,
+      unusable: false,
+      costTitle: null,
+      costAriaLabel: null,
       rfqLabel: null,
       rfqCount: 0,
+      okCount: 0,
     });
   });
 
@@ -73,17 +77,48 @@ describe("sessionCellView", () => {
     expect(sessionCellView(size({ ok: 2, rfq: 1, medianExitCost: 0.02 }))).toEqual({
       costLabel: "2.00%",
       noRoute: false,
+      unusable: false,
+      costTitle: null,
+      costAriaLabel: null,
       rfqLabel: "RFQ 1/2",
       rfqCount: 1,
+      okCount: 2,
     });
+  });
+
+  it("shows no usable quote above 10% and keeps the real value and the RFQ chip", () => {
+    expect(sessionCellView(size({ ok: 3, rfq: 0, medianExitCost: 0.9969 }))).toEqual({
+      costLabel: "no usable quote",
+      noRoute: false,
+      unusable: true,
+      costTitle: "Median exit cost 99.69%",
+      costAriaLabel: "no usable quote, median exit cost 99.69%",
+      rfqLabel: "RFQ 0/3",
+      rfqCount: 0,
+      okCount: 3,
+    });
+    expect(sessionCellView(size({ medianExitCost: -0.25 }))).toMatchObject({
+      costLabel: "no usable quote",
+      unusable: true,
+      costTitle: "Median exit cost -25.00%",
+    });
+  });
+
+  it("keeps a median of exactly 10% as a number", () => {
+    expect(sessionCellView(size({ medianExitCost: 0.1 }))).toMatchObject({ costLabel: "10.00%", unusable: false });
+    expect(sessionCellView(size({ medianExitCost: -0.1 }))).toMatchObject({ costLabel: "-10.00%", unusable: false });
   });
 
   it("uses a dash when the cell is missing or has no OK and no NO_ROUTE samples", () => {
     expect(sessionCellView(undefined)).toEqual({
       costLabel: "-",
       noRoute: false,
+      unusable: false,
+      costTitle: null,
+      costAriaLabel: null,
       rfqLabel: null,
       rfqCount: 0,
+      okCount: 0,
     });
     expect(sessionCellView(size({ ok: 0, rfq: 0, noRoute: 0, medianExitCost: null })).costLabel).toBe("-");
   });
@@ -98,9 +133,13 @@ describe("sessionCellView", () => {
 });
 
 describe("shareChipKind", () => {
-  it("uses the RFQ chip only when the count is above zero", () => {
-    expect(shareChipKind(0)).toBe("muted");
-    expect(shareChipKind(2)).toBe("rfq");
+  it("uses the RFQ chip only when at least half of the OK quotes are RFQ", () => {
+    expect(shareChipKind(0, 4)).toBe("muted");
+    expect(shareChipKind(5, 15)).toBe("muted");
+    expect(shareChipKind(2, 4)).toBe("rfq");
+    expect(shareChipKind(13, 14)).toBe("rfq");
+    expect(shareChipKind(0, 0)).toBe("muted");
+    expect(shareChipKind(2, 0)).toBe("muted");
   });
 });
 
@@ -141,7 +180,7 @@ describe("sortTokensByNightGap", () => {
     OVERNIGHT_CLOSED: { "25000": size({ medianExitCost: 0.02 }) },
   });
   const cheaper = token("CHEAP", {
-    REGULAR: { "25000": size({ medianExitCost: 0.2 }) },
+    REGULAR: { "25000": size({ medianExitCost: 0.09 }) },
     OVERNIGHT_CLOSED: { "25000": size({ medianExitCost: 0.01 }) },
   });
   const missing = token("AAA", { REGULAR: { "25000": size({ medianExitCost: 0.01 }) } });
@@ -162,14 +201,35 @@ describe("sortTokensByNightGap", () => {
 
   it("breaks an equal gap by symbol", () => {
     const aaa = token("AAA", {
-      REGULAR: { "25000": size({ medianExitCost: 1 }) },
-      WEEKEND: { "25000": size({ medianExitCost: 2 }) },
+      REGULAR: { "25000": size({ medianExitCost: 0.03125 }) },
+      WEEKEND: { "25000": size({ medianExitCost: 0.0625 }) },
     });
     const bbb = token("BBB", {
-      REGULAR: { "25000": size({ medianExitCost: 2 }) },
-      WEEKEND: { "25000": size({ medianExitCost: 3 }) },
+      REGULAR: { "25000": size({ medianExitCost: 0.0625 }) },
+      WEEKEND: { "25000": size({ medianExitCost: 0.09375 }) },
     });
     expect(sortTokensByNightGap([bbb, aaa]).map((row) => row.tokenSymbol)).toEqual(["AAA", "BBB"]);
+  });
+
+  it("sorts a token with no usable regular-hours quote after a normal token", () => {
+    const hims = token("HIMS", {
+      REGULAR: { "25000": size({ medianExitCost: 0.67 }) },
+      WEEKEND: { "25000": size({ medianExitCost: 0.7 }) },
+    });
+    const normal = token("ZZZ", {
+      REGULAR: { "25000": size({ medianExitCost: 0.01 }) },
+      WEEKEND: { "25000": size({ medianExitCost: 0.02 }) },
+    });
+    expect(nightExitGap(hims)).toBeNull();
+    expect(sortTokensByNightGap([hims, normal]).map((row) => row.tokenSymbol)).toEqual(["ZZZ", "HIMS"]);
+  });
+
+  it("still counts a night median beyond the limit", () => {
+    const row = token("DAYONLY", {
+      REGULAR: { "25000": size({ medianExitCost: 0.01 }) },
+      WEEKEND: { "25000": size({ medianExitCost: 0.9 }) },
+    });
+    expect(nightExitGap(row)).toBeCloseTo(0.89);
   });
 });
 
@@ -209,7 +269,7 @@ describe("visibleTokenRows", () => {
 describe("tokenTableCaption", () => {
   it("names the visible count and the sort", () => {
     expect(tokenTableCaption(15, 90)).toBe(
-      "15 of 90 tokens, largest gap between regular hours and the worst night median exit cost first. Tokens with no comparable median are last. Exit cost is the gap between the quote and the CoinGecko price; a negative value means the quote paid above it.",
+      "15 of 90 tokens, largest gap between regular hours and the worst night median exit cost first. Tokens with no comparable median are last. Exit cost is the gap between the quote and the CoinGecko price; a negative value means the quote paid above it. Exit costs beyond 10% mean the quote returns almost nothing; they are shown as no usable quote.",
     );
     expect(tokenTableCaption(4, 4).startsWith("4 tokens,")).toBe(true);
   });

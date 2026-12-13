@@ -3,6 +3,7 @@ import {
   EXIT_NETWORK_MESSAGE,
   EXIT_SELL_SIZES,
   EXIT_UNREADABLE_MESSAGE,
+  benchmarkLine,
   exitCaption,
   interpretExitHttp,
 } from "../exitView.ts";
@@ -131,8 +132,85 @@ describe("interpretExitHttp", () => {
 });
 
 describe("exitCaption", () => {
-  it("names fromCache and fetchedAt in ET", () => {
-    expect(exitCaption(false, fetchedAt)).toBe("fromCache: false. fetchedAt: 12 Dec 2026, 10:14 ET.");
-    expect(exitCaption(true, "")).toBe("fromCache: true. fetchedAt: -.");
+  it("uses plain words for a live and a cached quote", () => {
+    expect(exitCaption(false, fetchedAt)).toBe("Live quote fetched 12 Dec 2026, 10:14 ET.");
+    expect(exitCaption(true, fetchedAt)).toBe("Cached quote from 12 Dec 2026, 10:14 ET (reused for up to 30 s).");
+  });
+
+  it("says the time is unknown when fetchedAt is empty", () => {
+    expect(exitCaption(false, "")).toBe("Live quote, time unknown.");
+    expect(exitCaption(true, "")).toBe("Cached quote, time unknown.");
+  });
+
+  it("never prints the raw JSON keys", () => {
+    expect(exitCaption(true, fetchedAt)).not.toMatch(/fromCache|fetchedAt/);
+  });
+});
+
+describe("benchmark", () => {
+  const base = { status: "OK", fromCache: false, fetchedAt, quotes: [] };
+
+  function benchmarkOf(extra: Record<string, unknown>) {
+    const view = interpretExitHttp(200, { ...base, ...extra });
+    if (!view.ok) throw new Error("expected ok");
+    return view.benchmark;
+  }
+
+  it("reads the session, CoinGecko price and reference from a full body", () => {
+    const benchmark = benchmarkOf({
+      session: { phase: "WEEKEND" },
+      cg: { priceUsd: 338.12 },
+      reference: { price: 338.65, type: "LAST_OFFICIAL_CLOSE", sourceTimestamp: null },
+    });
+    expect(benchmark).toEqual({
+      phase: "WEEKEND",
+      cgPriceUsd: 338.12,
+      referencePrice: 338.65,
+      referenceType: "LAST_OFFICIAL_CLOSE",
+    });
+    expect(benchmarkLine(benchmark)).toBe(
+      "Session: Weekend. CoinGecko price $338.12. Reference $338.65 (last official close).",
+    );
+  });
+
+  it("words a live reference and omits the parenthesis for an unknown type", () => {
+    const live = benchmarkOf({
+      session: { phase: "REGULAR" },
+      cg: { priceUsd: 10 },
+      reference: { price: 10.5, type: "LIVE_TRADFI" },
+    });
+    expect(benchmarkLine(live)).toBe("Session: Regular hours. CoinGecko price $10.00. Reference $10.50 (live).");
+    const other = benchmarkOf({ reference: { price: 10.5, type: "SOMETHING_ELSE" } });
+    expect(benchmarkLine(other)).toBe("Reference $10.50.");
+  });
+
+  it("leaves out the parts that are missing", () => {
+    const benchmark = benchmarkOf({ session: { phase: "AFTER_HOURS" }, cg: { priceUsd: 5 }, reference: null });
+    expect(benchmark).toEqual({ phase: "AFTER_HOURS", cgPriceUsd: 5, referencePrice: null, referenceType: null });
+    expect(benchmarkLine(benchmark)).toBe("Session: After hours. CoinGecko price $5.00.");
+  });
+
+  it("turns malformed values into null and an empty line", () => {
+    const benchmark = benchmarkOf({
+      session: "WEEKEND",
+      cg: { priceUsd: "338" },
+      reference: { price: Number.NaN, type: 7 },
+    });
+    expect(benchmark).toEqual({ phase: null, cgPriceUsd: null, referencePrice: null, referenceType: null });
+    expect(benchmarkLine(benchmark)).toBe("");
+    expect(benchmarkOf({ cg: [], reference: { price: null } })).toEqual({
+      phase: null,
+      cgPriceUsd: null,
+      referencePrice: null,
+      referenceType: null,
+    });
+  });
+
+  it("never shows a raw phase code", () => {
+    for (const phase of ["REGULAR", "AFTER_HOURS", "OVERNIGHT_CLOSED", "WEEKEND"]) {
+      const line = benchmarkLine(benchmarkOf({ session: { phase } }));
+      expect(line).not.toContain(phase);
+      expect(line).not.toContain("_");
+    }
   });
 });

@@ -1,10 +1,13 @@
 import { formatEtAxis, formatShareTick } from "./format.ts";
+import { TABLE_PHASES } from "./phases.ts";
+import { phaseLabel } from "./story.ts";
 
 /** The recorder runs every 30 minutes. A longer space is a missing pass, not a smooth line. */
 export const TIMELINE_GAP_MS = 45 * 60 * 1000;
 
-export const TIMELINE_SUMMARY =
-  "Share of $25,000 sell quotes filled by an RFQ market maker on each pass, from 0% to 100%. The line stops where passes are more than 45 minutes apart. Background bands are REGULAR, AFTER_HOURS, OVERNIGHT_CLOSED, and WEEKEND.";
+const BAND_NAMES = TABLE_PHASES.map((phase) => phaseLabel(phase));
+
+export const TIMELINE_SUMMARY = `Share of $25,000 sell quotes filled by an RFQ market maker on each pass, from 0% to 100%. The line stops where passes are more than 45 minutes apart. Background bands are ${BAND_NAMES.slice(0, -1).join(", ")}, and ${BAND_NAMES[BAND_NAMES.length - 1]}.`;
 
 export const TIMELINE_CHART = {
   width: 1000,
@@ -39,8 +42,14 @@ export type TimelineChartModel = {
   points: { x: number; y: number; share: number; phase: string; ts: string }[];
   segments: { x1: number; y1: number; x2: number; y2: number }[];
   xTicks: { x: number; label: string; anchor: ChartAnchor }[];
-  yTicks: { y: number; label: string }[];
+  yTicks: { y: number; label: string; baseline: YTickBaseline }[];
 };
+
+/** "middle" centres the label on the tick. "auto" puts the text baseline on `y`, so the label sits above it. */
+export type YTickBaseline = "middle" | "auto";
+
+/** Distance in chart units from the strip bottom to the baseline of the 0% label, so its box stays inside the strip. */
+export const ZERO_TICK_LIFT = 6;
 
 /** RFQ quotes divided by samples in the bucket. Null when samples is 0 or missing. */
 export function passRfqShare(samples: number | undefined, rfq: number): number | null {
@@ -120,9 +129,9 @@ export function buildTimelineChart(entries: readonly TimelineInput[]): TimelineC
     segments: [],
     xTicks: [],
     yTicks: [
-      { y: yOf(1, plot), label: formatShareTick(1) },
-      { y: yOf(0.5, plot), label: formatShareTick(0.5) },
-      { y: yOf(0, plot), label: formatShareTick(0) },
+      { y: yOf(1, plot), label: formatShareTick(1), baseline: "middle" },
+      { y: yOf(0.5, plot), label: formatShareTick(0.5), baseline: "middle" },
+      { y: yOf(0, plot) - ZERO_TICK_LIFT, label: formatShareTick(0), baseline: "auto" },
     ],
   };
   if (sorted.length === 0) return empty;
@@ -179,7 +188,7 @@ export function buildTimelineChart(entries: readonly TimelineInput[]): TimelineC
   const tickTimes = xTickTimes(domainStart, domainEnd);
   const xTicks = tickTimes.map((ts, index) => {
     const anchor: ChartAnchor = index === 0 ? "start" : index === tickTimes.length - 1 ? "end" : "middle";
-    return { x: xOf(ts), label: formatEtAxis(new Date(ts).toISOString()), anchor };
+    return { x: xOf(ts), label: `${formatEtAxis(new Date(ts).toISOString())} ET`, anchor };
   });
 
   return { ...empty, bands, gaps, points, segments, xTicks };

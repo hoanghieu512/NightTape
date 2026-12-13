@@ -11,6 +11,12 @@ export function defaultMint(options: readonly UniverseOption[]): string {
   return options[0]?.mint ?? "";
 }
 
+/** The preferred mint when it is in the list, otherwise `defaultMint`. */
+export function initialMint(options: readonly UniverseOption[], preferredMint: string | null): string {
+  if (preferredMint !== null && options.some((option) => option.mint === preferredMint)) return preferredMint;
+  return defaultMint(options);
+}
+
 /** Symbol order, then mint, so the select is stable when symbols repeat. */
 export function sortUniverseOptions(options: readonly UniverseOption[]): UniverseOption[] {
   return [...options].sort(

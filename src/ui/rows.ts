@@ -1,15 +1,24 @@
 import type { SizeStats, TokenSummary } from "../tape/summary.ts";
-import { formatPercent } from "./format.ts";
+import { formatShareTick } from "./format.ts";
 import { HEADLINE_SIZE_KEY, NIGHT_PHASES, TABLE_PHASES, TOP_ROW_COUNT, type TablePhase } from "./phases.ts";
+import { STORY_COST_LIMIT, STORY_MIN_RFQ_SHARE, exitCostView, isUsableExitCost } from "./story.ts";
 
 export type SessionCellView = {
-  /** Percent text, "NO_ROUTE", or "-". */
+  /** Percent text, "no usable quote", "NO_ROUTE", or "-". */
   costLabel: string;
   /** True when ok is 0 and noRoute is greater than 0. */
   noRoute: boolean;
+  /** True when the median is beyond `STORY_COST_LIMIT`. `costLabel` is then "no usable quote". */
+  unusable: boolean;
+  /** Real median for a tooltip when `unusable`, otherwise null. */
+  costTitle: string | null;
+  /** Accessible label with the real median when `unusable`, otherwise null. */
+  costAriaLabel: string | null;
   /** `RFQ rfq/ok` when there is at least one OK quote. */
   rfqLabel: string | null;
   rfqCount: number;
+  /** Number of OK quotes in the cell, the denominator of the RFQ label. */
+  okCount: number;
 };
 
 export type TokenTableRow = {
@@ -30,31 +39,38 @@ function medianOf(stats: Partial<SizeStats> | undefined): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+const EMPTY_COST = { unusable: false, costTitle: null, costAriaLabel: null } as const;
+
 /** One phase cell for the $25,000 sell. */
 export function sessionCellView(stats: Partial<SizeStats> | undefined): SessionCellView {
   if (stats === undefined) {
-    return { costLabel: "-", noRoute: false, rfqLabel: null, rfqCount: 0 };
+    return { costLabel: "-", noRoute: false, ...EMPTY_COST, rfqLabel: null, rfqCount: 0, okCount: 0 };
   }
   const ok = countOf(stats.ok);
   const rfq = countOf(stats.rfq);
   const noRoute = countOf(stats.noRoute);
   if (ok === 0 && noRoute > 0) {
-    return { costLabel: "NO_ROUTE", noRoute: true, rfqLabel: null, rfqCount: 0 };
+    return { costLabel: "NO_ROUTE", noRoute: true, ...EMPTY_COST, rfqLabel: null, rfqCount: 0, okCount: 0 };
   }
   if (ok <= 0) {
-    return { costLabel: "-", noRoute: false, rfqLabel: null, rfqCount: 0 };
+    return { costLabel: "-", noRoute: false, ...EMPTY_COST, rfqLabel: null, rfqCount: 0, okCount: 0 };
   }
+  const cost = exitCostView(medianOf(stats));
   return {
-    costLabel: formatPercent(medianOf(stats)),
+    costLabel: cost.text,
     noRoute: false,
+    unusable: cost.unusable,
+    costTitle: cost.title,
+    costAriaLabel: cost.ariaLabel,
     rfqLabel: `RFQ ${rfq}/${ok}`,
     rfqCount: rfq,
+    okCount: ok,
   };
 }
 
-/** RFQ colour only when the count is above zero. The label still says RFQ. */
-export function shareChipKind(rfqCount: number): "rfq" | "muted" {
-  return rfqCount > 0 ? "rfq" : "muted";
+/** RFQ colour only when at least `STORY_MIN_RFQ_SHARE` of the OK quotes are RFQ, as in the story panels. */
+export function shareChipKind(rfqCount: number, okCount: number): "rfq" | "muted" {
+  return okCount > 0 && rfqCount / okCount >= STORY_MIN_RFQ_SHARE ? "rfq" : "muted";
 }
 
 function phaseMedian(token: TokenSummary, phase: string): number | null {
@@ -63,11 +79,13 @@ function phaseMedian(token: TokenSummary, phase: string): number | null {
 
 /**
  * Worst night median minus the REGULAR median, for the $25,000 sell.
- * Null when REGULAR or every night phase lacks a median. Zero is a real gap.
+ * Null when REGULAR or every night phase lacks a median, or when the REGULAR median is beyond
+ * `STORY_COST_LIMIT` (no usable regular-hours quote to compare with). Night medians beyond the
+ * limit still count. Zero is a real gap.
  */
 export function nightExitGap(token: TokenSummary): number | null {
   const regular = phaseMedian(token, "REGULAR");
-  if (regular === null) return null;
+  if (regular === null || !isUsableExitCost(regular)) return null;
   let worst: number | null = null;
   for (const phase of NIGHT_PHASES) {
     const cost = phaseMedian(token, phase);
@@ -124,7 +142,10 @@ export function hasIssuerColumn(rows: readonly Pick<TokenTableRow, "issuer">[]):
   return rows.some((row) => row.issuer !== "-" && row.issuer !== "");
 }
 
+/** Sentence added to the token table caption. Built from the shared exit cost limit. */
+export const NO_USABLE_QUOTE_NOTE = `Exit costs beyond ${formatShareTick(STORY_COST_LIMIT)} mean the quote returns almost nothing; they are shown as no usable quote.`;
+
 export function tokenTableCaption(shown: number, total: number): string {
   const count = shown === total ? `${total} tokens` : `${shown} of ${total} tokens`;
-  return `${count}, largest gap between regular hours and the worst night median exit cost first. Tokens with no comparable median are last. ${EXIT_COST_NOTE}`;
+  return `${count}, largest gap between regular hours and the worst night median exit cost first. Tokens with no comparable median are last. ${EXIT_COST_NOTE} ${NO_USABLE_QUOTE_NOTE}`;
 }

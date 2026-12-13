@@ -121,9 +121,9 @@ describe("buildTimelineChart", () => {
     expect(model.points[0]?.x).toBeLessThan(model.points[1]?.x ?? 0);
     expect(model.bands[0]?.phase).toBe("REGULAR");
     expect(model.segments).toHaveLength(1);
-    expect(model.xTicks[0]?.label).toBe("12 Dec 10:14");
+    expect(model.xTicks[0]?.label).toBe("12 Dec 10:14 ET");
     expect(model.xTicks[0]?.anchor).toBe("start");
-    expect(model.xTicks[model.xTicks.length - 1]?.label).toBe("12 Dec 10:44");
+    expect(model.xTicks[model.xTicks.length - 1]?.label).toBe("12 Dec 10:44 ET");
     expect(model.xTicks[model.xTicks.length - 1]?.anchor).toBe("end");
   });
 
@@ -132,14 +132,26 @@ describe("buildTimelineChart", () => {
     expect(buildTimelineChart([{ ts: "nope", phase: "REGULAR", samples: 1, rfq: 1 }]).points).toEqual([]);
     expect(buildTimelineChart([]).yTicks.map((tick) => tick.label)).toEqual(["100%", "50%", "0%"]);
   });
+
+  it("keeps the 0% label above the strip bottom with an alphabetic baseline", () => {
+    const model = buildTimelineChart([]);
+    const bottom = model.plot.y + model.plot.height;
+    const [top, mid, zero] = model.yTicks;
+    expect(top?.baseline).toBe("middle");
+    expect(mid?.baseline).toBe("middle");
+    expect(top?.y).toBe(model.plot.y);
+    expect(zero?.baseline).toBe("auto");
+    expect(zero?.y).toBeLessThanOrEqual(bottom - 4);
+  });
 });
 
 describe("TIMELINE_SUMMARY", () => {
-  it("names the RFQ share, the 45 minute break, and the session bands", () => {
+  it("names the RFQ share, the 45 minute break, and the session bands in plain words", () => {
     expect(TIMELINE_SUMMARY.startsWith("Share of $25,000 sell quotes filled by an RFQ market maker on each pass")).toBe(true);
     expect(TIMELINE_SUMMARY.includes("RFQ")).toBe(true);
     expect(TIMELINE_SUMMARY.includes("45 minutes")).toBe(true);
-    expect(TIMELINE_SUMMARY.includes("OVERNIGHT_CLOSED")).toBe(true);
+    expect(TIMELINE_SUMMARY.endsWith("Background bands are Regular hours, After hours, Overnight, and Weekend.")).toBe(true);
+    expect(TIMELINE_SUMMARY).not.toMatch(/REGULAR|AFTER_HOURS|OVERNIGHT_CLOSED|WEEKEND/);
     expect(TIMELINE_SUMMARY.includes("!")).toBe(false);
   });
 });
