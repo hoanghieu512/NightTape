@@ -1,0 +1,1626 @@
+{
+  "generatedAt": "2026-12-11T14:47:18.117Z",
+  "source": "coingecko",
+  "entries": [
+    {
+      "rwaId": "nvidia",
+      "underlyingSymbol": "NVDA",
+      "underlyingName": "Nvidia",
+      "coinId": "nvidia-xstock",
+      "tokenName": "NVIDIA xStock",
+      "tokenSymbol": "NVDAX",
+      "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/nvidia/tickers",
+          "/coins/nvidia-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:23.927Z"
+      }
+    },
+    {
+      "rwaId": "nvidia",
+      "underlyingSymbol": "NVDA",
+      "underlyingName": "Nvidia",
+      "coinId": "nvidia-backpack-securities",
+      "tokenName": "Nvidia (Backpack Securities)",
+      "tokenSymbol": "NVDA",
+      "mint": "NVDAVuiB7hwd3m5Wa1JuHNovPaPG6BH1QNztbKFxNjv",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/nvidia/tickers",
+          "/coins/nvidia-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:45:24.693Z"
+      }
+    },
+    {
+      "rwaId": "nvidia",
+      "underlyingSymbol": "NVDA",
+      "underlyingName": "Nvidia",
+      "coinId": "nvidia-ondo-tokenized-stock",
+      "tokenName": "NVIDIA (Ondo Tokenized Stock)",
+      "tokenSymbol": "NVDAON",
+      "mint": "gEGtLTPNQ7jcg25zTetkbmF7teoDLcrfTnQfmn2ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/nvidia/tickers",
+          "/coins/nvidia-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:25.029Z"
+      }
+    },
+    {
+      "rwaId": "circle-internet-group",
+      "underlyingSymbol": "CRCL",
+      "underlyingName": "Circle Internet Group",
+      "coinId": "circle-xstock",
+      "tokenName": "Circle xStock",
+      "tokenSymbol": "CRCLX",
+      "mint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/circle-internet-group/tickers",
+          "/coins/circle-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:26.923Z"
+      }
+    },
+    {
+      "rwaId": "circle-internet-group",
+      "underlyingSymbol": "CRCL",
+      "underlyingName": "Circle Internet Group",
+      "coinId": "circle-internet-group-ondo-tokenized-stock",
+      "tokenName": "Circle Internet Group (Ondo Tokenized Stock)",
+      "tokenSymbol": "CRCLON",
+      "mint": "6xHEyem9hmkGtVq6XGCiQUGpPsHBaoYuYdFNZa5ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/circle-internet-group/tickers",
+          "/coins/circle-internet-group-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:28.690Z"
+      }
+    },
+    {
+      "rwaId": "spacex",
+      "underlyingSymbol": "SPCX",
+      "underlyingName": "SpaceX",
+      "coinId": "spacex-backpack-securities",
+      "tokenName": "SpaceX (Backpack Securities)",
+      "tokenSymbol": "SPCX",
+      "mint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/spacex/tickers",
+          "/coins/spacex-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:45:30.592Z"
+      }
+    },
+    {
+      "rwaId": "spacex",
+      "underlyingSymbol": "SPCX",
+      "underlyingName": "SpaceX",
+      "coinId": "spacex-xstocks",
+      "tokenName": "SpaceX xStock",
+      "tokenSymbol": "SPCXX",
+      "mint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/spacex/tickers",
+          "/coins/spacex-xstocks"
+        ],
+        "verifiedAt": "2026-12-11T14:45:30.870Z"
+      }
+    },
+    {
+      "rwaId": "spacex",
+      "underlyingSymbol": "SPCX",
+      "underlyingName": "SpaceX",
+      "coinId": "spacex-ondo-tokenized-stock",
+      "tokenName": "SpaceX (Ondo Tokenized Stock)",
+      "tokenSymbol": "SPCXON",
+      "mint": "wzAyQTorWyoVXuJKj2x8EqKEGJpS13z6EWE9z5Aondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/spacex/tickers",
+          "/coins/spacex-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:31.820Z"
+      }
+    },
+    {
+      "rwaId": "alphabet-class-a",
+      "underlyingSymbol": "GOOGL",
+      "underlyingName": "Alphabet Class A",
+      "coinId": "alphabet-class-a-ondo-tokenized-stock",
+      "tokenName": "Alphabet Class A (Ondo Tokenized Stock)",
+      "tokenSymbol": "GOOGLON",
+      "mint": "bbahNA5vT9WJeYft8tALrH1LXWffjwqVoUbqYa1ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/alphabet-class-a/tickers",
+          "/coins/alphabet-class-a-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:34.129Z"
+      }
+    },
+    {
+      "rwaId": "alphabet-class-a",
+      "underlyingSymbol": "GOOGL",
+      "underlyingName": "Alphabet Class A",
+      "coinId": "alphabet-xstock",
+      "tokenName": "Alphabet xStock",
+      "tokenSymbol": "GOOGLX",
+      "mint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/alphabet-class-a/tickers",
+          "/coins/alphabet-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:34.415Z"
+      }
+    },
+    {
+      "rwaId": "alphabet-class-a",
+      "underlyingSymbol": "GOOGL",
+      "underlyingName": "Alphabet Class A",
+      "coinId": "alphabet-backpack-securities",
+      "tokenName": "Alphabet (Backpack Securities)",
+      "tokenSymbol": "GOOGL",
+      "mint": "GooGLMvZtJZXHdNZy95RUrAMCCKxV6ghK3qE5ddBgVm5",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/alphabet-class-a/tickers",
+          "/coins/alphabet-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:45:35.527Z"
+      }
+    },
+    {
+      "rwaId": "strategy-pp-variable",
+      "underlyingSymbol": "STRC",
+      "underlyingName": "Strategy PP Variable",
+      "coinId": "strategy-stretch-preferred-ondo-tokenized",
+      "tokenName": "Strategy Stretch Preferred (Ondo Tokenized)",
+      "tokenSymbol": "STRCON",
+      "mint": "y6kSRF4i9tfMMjZziPHtQE1PeUS6bWEHTzZMFgXondo",
+      "decimals": 7,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/strategy-pp-variable/tickers",
+          "/coins/strategy-stretch-preferred-ondo-tokenized"
+        ],
+        "verifiedAt": "2026-12-11T14:45:37.295Z"
+      }
+    },
+    {
+      "rwaId": "strategy-pp-variable",
+      "underlyingSymbol": "STRC",
+      "underlyingName": "Strategy PP Variable",
+      "coinId": "strategy-pp-variable-xstock",
+      "tokenName": "Strategy PP Variable xStock",
+      "tokenSymbol": "STRCX",
+      "mint": "Xs78JED6PFZxWc2wCEPspZW9kL3Se5J7L5TChKgsidH",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/strategy-pp-variable/tickers",
+          "/coins/strategy-pp-variable-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:37.572Z"
+      }
+    },
+    {
+      "rwaId": "microstrategy",
+      "underlyingSymbol": "MSTR",
+      "underlyingName": "Strategy",
+      "coinId": "microstrategy-xstock",
+      "tokenName": "MicroStrategy xStock",
+      "tokenSymbol": "MSTRX",
+      "mint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/microstrategy/tickers",
+          "/coins/microstrategy-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:40.031Z"
+      }
+    },
+    {
+      "rwaId": "microstrategy",
+      "underlyingSymbol": "MSTR",
+      "underlyingName": "Strategy",
+      "coinId": "microstrategy-ondo-tokenized-stock",
+      "tokenName": "MicroStrategy (Ondo Tokenized Stock)",
+      "tokenSymbol": "MSTRON",
+      "mint": "FSz4ouiqXpHuGPcpacZfTzbMjScoj5FfzHkiyu2ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/microstrategy/tickers",
+          "/coins/microstrategy-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:40.795Z"
+      }
+    },
+    {
+      "rwaId": "microstrategy",
+      "underlyingSymbol": "MSTR",
+      "underlyingName": "Strategy",
+      "coinId": "strategy-backpack-securities",
+      "tokenName": "Strategy (Backpack Securities)",
+      "tokenSymbol": "MSTR",
+      "mint": "MSTRdWXMeZxdE8osAQy3fA4rvTY5rgummDSMEx6U7Nz",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/microstrategy/tickers",
+          "/coins/strategy-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:45:41.480Z"
+      }
+    },
+    {
+      "rwaId": "tesla",
+      "underlyingSymbol": "TSLA",
+      "underlyingName": "Tesla",
+      "coinId": "tesla-xstock",
+      "tokenName": "Tesla xStock",
+      "tokenSymbol": "TSLAX",
+      "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/tesla/tickers",
+          "/coins/tesla-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:43.453Z"
+      }
+    },
+    {
+      "rwaId": "tesla",
+      "underlyingSymbol": "TSLA",
+      "underlyingName": "Tesla",
+      "coinId": "tesla-ondo-tokenized-stock",
+      "tokenName": "Tesla (Ondo Tokenized Stock)",
+      "tokenSymbol": "TSLAON",
+      "mint": "KeGv7bsfR4MheC1CkmnAVceoApjrkvBhHYjWb67ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/tesla/tickers",
+          "/coins/tesla-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:44.745Z"
+      }
+    },
+    {
+      "rwaId": "tesla",
+      "underlyingSymbol": "TSLA",
+      "underlyingName": "Tesla",
+      "coinId": "tesla-backpack-securities",
+      "tokenName": "Tesla (Backpack Securities)",
+      "tokenSymbol": "TSLA",
+      "mint": "TSLAqBbv4CNCnzWFeB7LmydAyEiNMJtve7DYKLpdK4S",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/tesla/tickers",
+          "/coins/tesla-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:45:45.104Z"
+      }
+    },
+    {
+      "rwaId": "micron-technology",
+      "underlyingSymbol": "MU",
+      "underlyingName": "Micron Technology",
+      "coinId": "micron-technology-backpack-securities",
+      "tokenName": "Micron Technology (Backpack Securities)",
+      "tokenSymbol": "MU",
+      "mint": "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/micron-technology/tickers",
+          "/coins/micron-technology-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:45:46.878Z"
+      }
+    },
+    {
+      "rwaId": "micron-technology",
+      "underlyingSymbol": "MU",
+      "underlyingName": "Micron Technology",
+      "coinId": "micron-technology-ondo-tokenized-stock",
+      "tokenName": "Micron Technology (Ondo Tokenized Stock)",
+      "tokenSymbol": "MUON",
+      "mint": "Fz9edBpaURPPzpKVRR1A8PENYDEgHqwx5D5th28ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/micron-technology/tickers",
+          "/coins/micron-technology-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:49.134Z"
+      }
+    },
+    {
+      "rwaId": "micron-technology",
+      "underlyingSymbol": "MU",
+      "underlyingName": "Micron Technology",
+      "coinId": "micron-technology-xstock",
+      "tokenName": "Micron Technology xStock",
+      "tokenSymbol": "MUX",
+      "mint": "XsQLZycSZ7QnBBdBXQaTbQdiUcbRqjNJgyBGAMzhHav",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/micron-technology/tickers",
+          "/coins/micron-technology-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:49.495Z"
+      }
+    },
+    {
+      "rwaId": "anthropic",
+      "underlyingSymbol": "ANT",
+      "underlyingName": "Anthropic",
+      "coinId": "anthropic-xstock",
+      "tokenName": "Anthropic xStock",
+      "tokenSymbol": "ANTX",
+      "mint": "XsYzw7XHj8K2WHeoeNQVyevMmzjzXfcJ8tQ4FmdN1DL",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/anthropic/tickers",
+          "/coins/anthropic-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:52.447Z"
+      }
+    },
+    {
+      "rwaId": "anthropic",
+      "underlyingSymbol": "ANT",
+      "underlyingName": "Anthropic",
+      "coinId": "anthropic-ondo-tokenized-stock",
+      "tokenName": "Anthropic (Ondo Tokenized Stock)",
+      "tokenSymbol": "ANTON",
+      "mint": "5Kz7Xs8iWvEZFBsyAVDVKgEzNc8KTFxE7eX2Q9jondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/anthropic/tickers",
+          "/coins/anthropic-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:52.762Z"
+      }
+    },
+    {
+      "rwaId": "intel",
+      "underlyingSymbol": "INTC",
+      "underlyingName": "Intel",
+      "coinId": "intel-xstock",
+      "tokenName": "Intel xStock",
+      "tokenSymbol": "INTCX",
+      "mint": "XshPgPdXFRWB8tP1j82rebb2Q9rPgGX37RuqzohmArM",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/intel/tickers",
+          "/coins/intel-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:55.135Z"
+      }
+    },
+    {
+      "rwaId": "intel",
+      "underlyingSymbol": "INTC",
+      "underlyingName": "Intel",
+      "coinId": "intel-ondo-tokenized-stock",
+      "tokenName": "Intel (Ondo Tokenized Stock)",
+      "tokenSymbol": "INTCON",
+      "mint": "cJpUMp5R7rZ6fGeLHbHhrRuJzK9mkyKDjZqNpT3ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/intel/tickers",
+          "/coins/intel-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:45:55.471Z"
+      }
+    },
+    {
+      "rwaId": "intel",
+      "underlyingSymbol": "INTC",
+      "underlyingName": "Intel",
+      "coinId": "intel-backpack-securities",
+      "tokenName": "Intel (Backpack Securities)",
+      "tokenSymbol": "INTC",
+      "mint": "iNTCy1qTsUEZQe3DSocLz1ZXXai34Gdw8THQh5rxFaF",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/intel/tickers",
+          "/coins/intel-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:45:55.766Z"
+      }
+    },
+    {
+      "rwaId": "nebius-group",
+      "underlyingSymbol": "NBIS",
+      "underlyingName": "Nebius Group",
+      "coinId": "nebius-group-ondo-tokenized",
+      "tokenName": "Nebius Group (Ondo Tokenized)",
+      "tokenSymbol": "NBISON",
+      "mint": "DiRshqNDE68bWbGdLHm1GwQ76MvWQG3af6w1NdQondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/nebius-group/tickers",
+          "/coins/nebius-group-ondo-tokenized"
+        ],
+        "verifiedAt": "2026-12-11T14:45:57.579Z"
+      }
+    },
+    {
+      "rwaId": "nebius-group",
+      "underlyingSymbol": "NBIS",
+      "underlyingName": "Nebius Group",
+      "coinId": "nebius-group-n-v-backpack-securities",
+      "tokenName": "Nebius Group N.V. (Backpack Securities)",
+      "tokenSymbol": "NBIS",
+      "mint": "NBiSF3UaVUFtRzHwAfxyHsBCAZWGEKnMpewAE4oh7BG",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/nebius-group/tickers",
+          "/coins/nebius-group-n-v-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:45:57.921Z"
+      }
+    },
+    {
+      "rwaId": "openai-pre-ipo",
+      "underlyingSymbol": "OPENAI",
+      "underlyingName": "OpenAI (Pre-IPO)",
+      "coinId": "openai-prestocks-2",
+      "tokenName": "OpenAI PreStocks",
+      "tokenSymbol": "OPENAI",
+      "mint": "PreweJYECqtQwBtpxHL171nL2K6umo692gTm7Q3rpgF",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/openai-pre-ipo/tickers",
+          "/coins/openai-prestocks-2"
+        ],
+        "verifiedAt": "2026-12-11T14:45:58.923Z"
+      }
+    },
+    {
+      "rwaId": "openai-pre-ipo",
+      "underlyingSymbol": "OPENAI",
+      "underlyingName": "OpenAI (Pre-IPO)",
+      "coinId": "openai-republic-pre-ipo",
+      "tokenName": "OpenAI (Republic Pre-IPO)",
+      "tokenSymbol": "PREOPAI",
+      "mint": "8jo8yuaQj2t48rKKUy5V7txxVihDo1Ayb2HvuBwSisS3",
+      "decimals": 2,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/openai-pre-ipo/tickers",
+          "/coins/openai-republic-pre-ipo"
+        ],
+        "verifiedAt": "2026-12-11T14:45:59.298Z"
+      }
+    },
+    {
+      "rwaId": "openai-pre-ipo",
+      "underlyingSymbol": "OPENAI",
+      "underlyingName": "OpenAI (Pre-IPO)",
+      "coinId": "openai-tessera-pre-ipo",
+      "tokenName": "OpenAI (Tessera Pre-IPO)",
+      "tokenSymbol": "TOPENAI",
+      "mint": "oPAiAikWTaFj9RYoRFD35ccfwhnMcB3ThgBZRHSkjTZ",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/openai-pre-ipo/tickers",
+          "/coins/openai-tessera-pre-ipo"
+        ],
+        "verifiedAt": "2026-12-11T14:46:00.014Z"
+      }
+    },
+    {
+      "rwaId": "meta-platforms",
+      "underlyingSymbol": "META",
+      "underlyingName": "Meta Platforms",
+      "coinId": "meta-platforms-backpack-securities",
+      "tokenName": "Meta Platforms (Backpack Securities)",
+      "tokenSymbol": "META",
+      "mint": "METAaH6MMZZgy2CTEJq3QdNi7AFVTV3NxHFBfFgLEDd",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/meta-platforms/tickers",
+          "/coins/meta-platforms-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:02.585Z"
+      }
+    },
+    {
+      "rwaId": "meta-platforms",
+      "underlyingSymbol": "META",
+      "underlyingName": "Meta Platforms",
+      "coinId": "meta-platforms-ondo-tokenized-stock",
+      "tokenName": "Meta Platforms (Ondo Tokenized Stock)",
+      "tokenSymbol": "METAON",
+      "mint": "fDxs5y12E7x7jBwCKBXGqt71uJmCWsAQ3Srkte6ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/meta-platforms/tickers",
+          "/coins/meta-platforms-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:03.010Z"
+      }
+    },
+    {
+      "rwaId": "meta-platforms",
+      "underlyingSymbol": "META",
+      "underlyingName": "Meta Platforms",
+      "coinId": "meta-xstock",
+      "tokenName": "Meta xStock",
+      "tokenSymbol": "METAX",
+      "mint": "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/meta-platforms/tickers",
+          "/coins/meta-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:03.371Z"
+      }
+    },
+    {
+      "rwaId": "apple",
+      "underlyingSymbol": "AAPL",
+      "underlyingName": "Apple",
+      "coinId": "apple-xstock",
+      "tokenName": "Apple xStock",
+      "tokenSymbol": "AAPLX",
+      "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/apple/tickers",
+          "/coins/apple-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:05.968Z"
+      }
+    },
+    {
+      "rwaId": "apple",
+      "underlyingSymbol": "AAPL",
+      "underlyingName": "Apple",
+      "coinId": "apple-ondo-tokenized-stock",
+      "tokenName": "Apple (Ondo Tokenized Stock)",
+      "tokenSymbol": "AAPLON",
+      "mint": "123mYEnRLM2LLYsJW3K6oyYh8uP1fngj732iG638ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/apple/tickers",
+          "/coins/apple-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:07.573Z"
+      }
+    },
+    {
+      "rwaId": "apple",
+      "underlyingSymbol": "AAPL",
+      "underlyingName": "Apple",
+      "coinId": "apple-backpack-securities",
+      "tokenName": "Apple (Backpack Securities)",
+      "tokenSymbol": "AAPL",
+      "mint": "AAPLEDt8RpzPgXyhvFzkMBofvFSQw9gpeMCoUdPdLnB8",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/apple/tickers",
+          "/coins/apple-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:08.535Z"
+      }
+    },
+    {
+      "rwaId": "amazon",
+      "underlyingSymbol": "AMZN",
+      "underlyingName": "Amazon",
+      "coinId": "amazon-xstock",
+      "tokenName": "Amazon xStock",
+      "tokenSymbol": "AMZNX",
+      "mint": "Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/amazon/tickers",
+          "/coins/amazon-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:10.855Z"
+      }
+    },
+    {
+      "rwaId": "amazon",
+      "underlyingSymbol": "AMZN",
+      "underlyingName": "Amazon",
+      "coinId": "amazon-ondo-tokenized-stock",
+      "tokenName": "Amazon (Ondo Tokenized Stock)",
+      "tokenSymbol": "AMZNON",
+      "mint": "14Tqdo8V1FhzKsE3W2pFsZCzYPQxxupXRcqw9jv6ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/amazon/tickers",
+          "/coins/amazon-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:11.201Z"
+      }
+    },
+    {
+      "rwaId": "amazon",
+      "underlyingSymbol": "AMZN",
+      "underlyingName": "Amazon",
+      "coinId": "amazon-backpack-securities",
+      "tokenName": "Amazon (Backpack Securities)",
+      "tokenSymbol": "AMZN",
+      "mint": "AMZNw7cwU9L9c7ewZXxTws2PwQYxBGm2Rxg3FLDBJz9B",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/amazon/tickers",
+          "/coins/amazon-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:12.233Z"
+      }
+    },
+    {
+      "rwaId": "sandisk",
+      "underlyingSymbol": "SNDK",
+      "underlyingName": "SanDisk",
+      "coinId": "sandisk-corporation-xstock",
+      "tokenName": "Sandisk Corporation xStock",
+      "tokenSymbol": "SNDKX",
+      "mint": "Xswbpc8UqU6e1j9QZEWCjBMjyvz4twqD7PCy6j2e7jj",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/sandisk/tickers",
+          "/coins/sandisk-corporation-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:15.896Z"
+      }
+    },
+    {
+      "rwaId": "sandisk",
+      "underlyingSymbol": "SNDK",
+      "underlyingName": "SanDisk",
+      "coinId": "sandisk-ondo-tokenized",
+      "tokenName": "SanDisk (Ondo Tokenized)",
+      "tokenSymbol": "SNDKON",
+      "mint": "EJmUVvDqAdfH5zEohkdS4234bi3c6iunqEMobjmondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/sandisk/tickers",
+          "/coins/sandisk-ondo-tokenized"
+        ],
+        "verifiedAt": "2026-12-11T14:46:16.239Z"
+      }
+    },
+    {
+      "rwaId": "sandisk",
+      "underlyingSymbol": "SNDK",
+      "underlyingName": "SanDisk",
+      "coinId": "sandisk-backpack-securities",
+      "tokenName": "Sandisk (Backpack Securities)",
+      "tokenSymbol": "SNDK",
+      "mint": "SNDKbwMUQvZhnLnxLduradgLHG5KrPuKwpnrkkGRhfH",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/sandisk/tickers",
+          "/coins/sandisk-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:16.881Z"
+      }
+    },
+    {
+      "rwaId": "coinbase",
+      "underlyingSymbol": "COIN",
+      "underlyingName": "Coinbase",
+      "coinId": "coinbase-xstock",
+      "tokenName": "Coinbase xStock",
+      "tokenSymbol": "COINX",
+      "mint": "Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/coinbase/tickers",
+          "/coins/coinbase-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:17.658Z"
+      }
+    },
+    {
+      "rwaId": "coinbase",
+      "underlyingSymbol": "COIN",
+      "underlyingName": "Coinbase",
+      "coinId": "coinbase-ondo-tokenized-stock",
+      "tokenName": "Coinbase (Ondo Tokenized Stock)",
+      "tokenSymbol": "COINON",
+      "mint": "5u6KDiNJXxX4rGMfYT4BApZQC5CuDNrG6MHkwp1ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/coinbase/tickers",
+          "/coins/coinbase-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:19.036Z"
+      }
+    },
+    {
+      "rwaId": "coinbase",
+      "underlyingSymbol": "COIN",
+      "underlyingName": "Coinbase",
+      "coinId": "coinbase-global-backpack-securities",
+      "tokenName": "Coinbase (Backpack Securities)",
+      "tokenSymbol": "COIN",
+      "mint": "CoiNzDC8qN2NiBy4ExBPHyVRFNq8J3Pvubq4HurSiVNq",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/coinbase/tickers",
+          "/coins/coinbase-global-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:20.436Z"
+      }
+    },
+    {
+      "rwaId": "sk-hynix",
+      "underlyingSymbol": "SKHY",
+      "underlyingName": "SK Hynix - ADR",
+      "coinId": "sk-hynix-backpack-securities",
+      "tokenName": "SK Hynix (Backpack Securities)",
+      "tokenSymbol": "SKHY",
+      "mint": "SKHYhSjuRWHgikq8eRKbtBbpABgJSkd7ytQV14i9EQ3",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/sk-hynix/tickers",
+          "/coins/sk-hynix-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:22.152Z"
+      }
+    },
+    {
+      "rwaId": "sk-hynix",
+      "underlyingSymbol": "SKHY",
+      "underlyingName": "SK Hynix - ADR",
+      "coinId": "sk-hynix-ondo-tokenized",
+      "tokenName": "SK Hynix (Ondo Tokenized)",
+      "tokenSymbol": "SKHYON",
+      "mint": "Huyb2fyDDjSuDKCRWsN9ci2rmcgPo6NFiLbx9ZDondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/sk-hynix/tickers",
+          "/coins/sk-hynix-ondo-tokenized"
+        ],
+        "verifiedAt": "2026-12-11T14:46:22.535Z"
+      }
+    },
+    {
+      "rwaId": "sk-hynix",
+      "underlyingSymbol": "SKHY",
+      "underlyingName": "SK Hynix - ADR",
+      "coinId": "sk-hynix-xstock",
+      "tokenName": "SK Hynix xStock",
+      "tokenSymbol": "SKHYX",
+      "mint": "XsnhgGRQwhExfS2bmWzR6EYddKGPRGDEjeJsatkmKqU",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/sk-hynix/tickers",
+          "/coins/sk-hynix-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:23.582Z"
+      }
+    },
+    {
+      "rwaId": "microsoft",
+      "underlyingSymbol": "MSFT",
+      "underlyingName": "Microsoft",
+      "coinId": "microsoft-ondo-tokenized-stock",
+      "tokenName": "Microsoft (Ondo Tokenized Stock)",
+      "tokenSymbol": "MSFTON",
+      "mint": "FRmH6iRkMr33DLG6zVLR7EM4LojBFAuq6NtFzG6ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/microsoft/tickers",
+          "/coins/microsoft-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:25.390Z"
+      }
+    },
+    {
+      "rwaId": "microsoft",
+      "underlyingSymbol": "MSFT",
+      "underlyingName": "Microsoft",
+      "coinId": "microsoft-xstock",
+      "tokenName": "Microsoft xStock",
+      "tokenSymbol": "MSFTX",
+      "mint": "XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/microsoft/tickers",
+          "/coins/microsoft-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:26.608Z"
+      }
+    },
+    {
+      "rwaId": "taiwan-semiconductor-manufacturing",
+      "underlyingSymbol": "TSM",
+      "underlyingName": "Taiwan Semiconductor Manufacturing - ADR",
+      "coinId": "taiwan-semiconductor-manufacturing-ondo-tokenized-stock",
+      "tokenName": "Taiwan Semiconductor Manufacturing (Ondo Tokenized Stock)",
+      "tokenSymbol": "TSMON",
+      "mint": "keybg184d4vyXeQdFqs4o99YsMg7xBthxTJ6Ky3ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/taiwan-semiconductor-manufacturing/tickers",
+          "/coins/taiwan-semiconductor-manufacturing-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:29.413Z"
+      }
+    },
+    {
+      "rwaId": "taiwan-semiconductor-manufacturing",
+      "underlyingSymbol": "TSM",
+      "underlyingName": "Taiwan Semiconductor Manufacturing - ADR",
+      "coinId": "tsmc-xstock",
+      "tokenName": "TSMC xStock",
+      "tokenSymbol": "TSMX",
+      "mint": "XsafvsGtzFqqHgTnA3aPC83EAMkacU5mcGtcSayhpVV",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/taiwan-semiconductor-manufacturing/tickers",
+          "/coins/tsmc-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:30.224Z"
+      }
+    },
+    {
+      "rwaId": "broadcom",
+      "underlyingSymbol": "AVGO",
+      "underlyingName": "Broadcom",
+      "coinId": "broadcom-ondo-tokenized-stock",
+      "tokenName": "Broadcom (Ondo Tokenized Stock)",
+      "tokenSymbol": "AVGOON",
+      "mint": "1FWZtdWN7y38BSXGzbs8D6Shk88oL9atDNgbVz9ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/broadcom/tickers",
+          "/coins/broadcom-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:32.891Z"
+      }
+    },
+    {
+      "rwaId": "broadcom",
+      "underlyingSymbol": "AVGO",
+      "underlyingName": "Broadcom",
+      "coinId": "broadcom-xstock",
+      "tokenName": "Broadcom xStock",
+      "tokenSymbol": "AVGOX",
+      "mint": "XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/broadcom/tickers",
+          "/coins/broadcom-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:34.263Z"
+      }
+    },
+    {
+      "rwaId": "broadcom",
+      "underlyingSymbol": "AVGO",
+      "underlyingName": "Broadcom",
+      "coinId": "broadcom-backpack-securities",
+      "tokenName": "Broadcom (Backpack Securities)",
+      "tokenSymbol": "AVGO",
+      "mint": "AVGoo4BQGsEfAmu4HU2deZTaTmLoqB3q3EzKXqAANGYD",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/broadcom/tickers",
+          "/coins/broadcom-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:34.616Z"
+      }
+    },
+    {
+      "rwaId": "bitmine-immersion-technologies",
+      "underlyingSymbol": "BMNR",
+      "underlyingName": "BitMine Immersion Technologies",
+      "coinId": "bitmine-immersion-technologies-ondo-tokenized-stocks",
+      "tokenName": "BitMine Immersion Technologies (Ondo Tokenized Stock)",
+      "tokenSymbol": "BMNRON",
+      "mint": "MYXqkDYbzr7vjXAz2BapR4AiYRXzoikGirrLoRzondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/bitmine-immersion-technologies/tickers",
+          "/coins/bitmine-immersion-technologies-ondo-tokenized-stocks"
+        ],
+        "verifiedAt": "2026-12-11T14:46:37.442Z"
+      }
+    },
+    {
+      "rwaId": "bitmine-immersion-technologies",
+      "underlyingSymbol": "BMNR",
+      "underlyingName": "BitMine Immersion Technologies",
+      "coinId": "bitmine-xstock",
+      "tokenName": "Bitmine xStock",
+      "tokenSymbol": "BMNRX",
+      "mint": "XsrBCwaH8c46xiqXBChzobgufRKxQxAWUWbndgBNzFn",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/bitmine-immersion-technologies/tickers",
+          "/coins/bitmine-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:38.145Z"
+      }
+    },
+    {
+      "rwaId": "hims-hers-health",
+      "underlyingSymbol": "HIMS",
+      "underlyingName": "Hims & Hers Health",
+      "coinId": "hims-hers-health-ondo-tokenized-stock",
+      "tokenName": "Hims & Hers Health (Ondo Tokenized Stock)",
+      "tokenSymbol": "HIMSON",
+      "mint": "bdh3njeo19d2TBLAKTGvCWdSoArfVw8uZBAJHY4ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/hims-hers-health/tickers",
+          "/coins/hims-hers-health-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:39.518Z"
+      }
+    },
+    {
+      "rwaId": "hims-hers-health",
+      "underlyingSymbol": "HIMS",
+      "underlyingName": "Hims & Hers Health",
+      "coinId": "hims-hers-health-backpack-securities",
+      "tokenName": "Hims & Hers Health (Backpack Securities)",
+      "tokenSymbol": "HIMS",
+      "mint": "HiMSSzzwkZkrXJ4PGVJRdtfLaANeAztjjcgk5Dxe7Lwx",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/hims-hers-health/tickers",
+          "/coins/hims-hers-health-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:40.560Z"
+      }
+    },
+    {
+      "rwaId": "marvell-technology",
+      "underlyingSymbol": "MRVL",
+      "underlyingName": "Marvell Technology",
+      "coinId": "marvell-technology-ondo-tokenized-stock",
+      "tokenName": "Marvell Technology (Ondo Tokenized Stock)",
+      "tokenSymbol": "MRVLON",
+      "mint": "FovBwhoV5KQjZCdhoM6jgXYwXLX3F8vgAfvmLH7ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/marvell-technology/tickers",
+          "/coins/marvell-technology-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:42.578Z"
+      }
+    },
+    {
+      "rwaId": "marvell-technology",
+      "underlyingSymbol": "MRVL",
+      "underlyingName": "Marvell Technology",
+      "coinId": "marvell-technology-backpack-securities",
+      "tokenName": "Marvell Technology (Backpack Securities)",
+      "tokenSymbol": "MRVL",
+      "mint": "MRVLSjkR2ceUBukujaD3xCyHP1H3B2SzpsNTZF546jo",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/marvell-technology/tickers",
+          "/coins/marvell-technology-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:43.379Z"
+      }
+    },
+    {
+      "rwaId": "marvell-technology",
+      "underlyingSymbol": "MRVL",
+      "underlyingName": "Marvell Technology",
+      "coinId": "marvell-xstock",
+      "tokenName": "Marvell xStock",
+      "tokenSymbol": "MRVLX",
+      "mint": "XsuxRGDzbLjnJ72v74b7p9VY6N66uYgTCyfwwRjVCJA",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/marvell-technology/tickers",
+          "/coins/marvell-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:44.118Z"
+      }
+    },
+    {
+      "rwaId": "amd",
+      "underlyingSymbol": "AMD",
+      "underlyingName": "Advanced Micro Devices",
+      "coinId": "amd-ondo-tokenized-stock",
+      "tokenName": "AMD (Ondo Tokenized Stock)",
+      "tokenSymbol": "AMDON",
+      "mint": "14diAn5z8kjrKwSC8WLqvBqqe5YmihJhjxRxd8Z6ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/amd/tickers",
+          "/coins/amd-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:46.032Z"
+      }
+    },
+    {
+      "rwaId": "amd",
+      "underlyingSymbol": "AMD",
+      "underlyingName": "Advanced Micro Devices",
+      "coinId": "amd-xstock",
+      "tokenName": "AMD xStock",
+      "tokenSymbol": "AMDX",
+      "mint": "XsXcJ6GZ9kVnjqGsjBnktRcuwMBmvKWh8S93RefZ1rF",
+      "decimals": 18,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/amd/tickers",
+          "/coins/amd-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:46.716Z"
+      }
+    },
+    {
+      "rwaId": "amd",
+      "underlyingSymbol": "AMD",
+      "underlyingName": "Advanced Micro Devices",
+      "coinId": "advanced-micro-devices-backpack-securities",
+      "tokenName": "Advanced Micro Devices (Backpack Securities)",
+      "tokenSymbol": "AMD",
+      "mint": "AMD8XwJXgQ9WV45Wyj9yFLejxzf2J6VM1PJY8bJEjeES",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/amd/tickers",
+          "/coins/advanced-micro-devices-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:47.049Z"
+      }
+    },
+    {
+      "rwaId": "oracle",
+      "underlyingSymbol": "ORCL",
+      "underlyingName": "Oracle",
+      "coinId": "oracle-ondo-tokenized-stock",
+      "tokenName": "Oracle (Ondo Tokenized Stock)",
+      "tokenSymbol": "ORCLON",
+      "mint": "GmDADFpfwjfzZq9MfCafMDTS69MgVjtzD7Fd9a4ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/oracle/tickers",
+          "/coins/oracle-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:48.756Z"
+      }
+    },
+    {
+      "rwaId": "oracle",
+      "underlyingSymbol": "ORCL",
+      "underlyingName": "Oracle",
+      "coinId": "oracle-xstock",
+      "tokenName": "Oracle xStock",
+      "tokenSymbol": "ORCLX",
+      "mint": "XsjFwUPiLofddX5cWFHW35GCbXcSu1BCUGfxoQAQjeL",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/oracle/tickers",
+          "/coins/oracle-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:49.111Z"
+      }
+    },
+    {
+      "rwaId": "robinhood-markets",
+      "underlyingSymbol": "HOOD",
+      "underlyingName": "Robinhood Markets",
+      "coinId": "robinhood-xstock",
+      "tokenName": "Robinhood xStock",
+      "tokenSymbol": "HOODX",
+      "mint": "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/robinhood-markets/tickers",
+          "/coins/robinhood-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:50.958Z"
+      }
+    },
+    {
+      "rwaId": "robinhood-markets",
+      "underlyingSymbol": "HOOD",
+      "underlyingName": "Robinhood Markets",
+      "coinId": "robinhood-markets-ondo-tokenized-stock",
+      "tokenName": "Robinhood Markets (Ondo Tokenized Stock)",
+      "tokenSymbol": "HOODON",
+      "mint": "BVdXGvmgi6A9oAiwWvBvP76fyTqcCNRJMM7zMN6ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/robinhood-markets/tickers",
+          "/coins/robinhood-markets-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:52.114Z"
+      }
+    },
+    {
+      "rwaId": "robinhood-markets",
+      "underlyingSymbol": "HOOD",
+      "underlyingName": "Robinhood Markets",
+      "coinId": "robinhood-markets-backpack-securities",
+      "tokenName": "Robinhood Markets (Backpack Securities)",
+      "tokenSymbol": "HOOD",
+      "mint": "HooDYv5RewLRiMLnEVq3VJqdqxhuE6c5eYvqejMC3e9A",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/robinhood-markets/tickers",
+          "/coins/robinhood-markets-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:52.434Z"
+      }
+    },
+    {
+      "rwaId": "pdd-holdings",
+      "underlyingSymbol": "PDD",
+      "underlyingName": "PDD Holdings",
+      "coinId": "pdd-holdings-ondo-tokenized",
+      "tokenName": "PDD Holdings (Ondo Tokenized)",
+      "tokenSymbol": "PDDON",
+      "mint": "PnjETBCLC318DRejo9cMQKAmET9PvW8AEFGWMNtondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/pdd-holdings/tickers",
+          "/coins/pdd-holdings-ondo-tokenized"
+        ],
+        "verifiedAt": "2026-12-11T14:46:54.314Z"
+      }
+    },
+    {
+      "rwaId": "cypherpunk-technologies",
+      "underlyingSymbol": "CYPH",
+      "underlyingName": "Cypherpunk Technologies",
+      "coinId": "cypherpunk-technologies-backpack-securities",
+      "tokenName": "Cypherpunk Technologies (Backpack Securities)",
+      "tokenSymbol": "CYPH",
+      "mint": "CYPHuMmCL1GxJWa2tsPhLKykC7GrHJTCHwbXD4g5uawK",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/cypherpunk-technologies/tickers",
+          "/coins/cypherpunk-technologies-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:56.094Z"
+      }
+    },
+    {
+      "rwaId": "alibaba",
+      "underlyingSymbol": "BABA",
+      "underlyingName": "Alibaba - ADR",
+      "coinId": "alibaba-ondo-tokenized-stock",
+      "tokenName": "Alibaba (Ondo Tokenized Stock)",
+      "tokenSymbol": "BABAON",
+      "mint": "1zvb9ELBFShBCWKEk5jRTJAaPAwtVt7quEXx1X4ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/alibaba/tickers",
+          "/coins/alibaba-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:57.148Z"
+      }
+    },
+    {
+      "rwaId": "alibaba",
+      "underlyingSymbol": "BABA",
+      "underlyingName": "Alibaba - ADR",
+      "coinId": "alibaba-group-holding-backpack-securities",
+      "tokenName": "Alibaba Group Holding (Backpack Securities)",
+      "tokenSymbol": "BABA",
+      "mint": "BABANGA4JE7Kkam4nTrALAwAVgsNJUuFJnnkF7S16BZp",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/alibaba/tickers",
+          "/coins/alibaba-group-holding-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:46:57.472Z"
+      }
+    },
+    {
+      "rwaId": "palantir-technologies",
+      "underlyingSymbol": "PLTR",
+      "underlyingName": "Palantir Technologies",
+      "coinId": "palantir-technologies-ondo-tokenized-stock",
+      "tokenName": "Palantir Technologies (Ondo Tokenized Stock)",
+      "tokenSymbol": "PLTRON",
+      "mint": "HfsnTS5qtdStwec9DfBrunRqnAMYMMz1kjv9Hu9ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/palantir-technologies/tickers",
+          "/coins/palantir-technologies-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:46:59.805Z"
+      }
+    },
+    {
+      "rwaId": "palantir-technologies",
+      "underlyingSymbol": "PLTR",
+      "underlyingName": "Palantir Technologies",
+      "coinId": "palantir-xstock",
+      "tokenName": "Palantir xStock",
+      "tokenSymbol": "PLTRX",
+      "mint": "XsoBhf2ufR8fTyNSjqfU71DYGaE6Z3SUGAidpzriAA4",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/palantir-technologies/tickers",
+          "/coins/palantir-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:47:00.867Z"
+      }
+    },
+    {
+      "rwaId": "gamestop",
+      "underlyingSymbol": "GME",
+      "underlyingName": "GameStop",
+      "coinId": "gamestop-xstock",
+      "tokenName": "Gamestop xStock",
+      "tokenSymbol": "GMEX",
+      "mint": "Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/gamestop/tickers",
+          "/coins/gamestop-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:47:02.256Z"
+      }
+    },
+    {
+      "rwaId": "gamestop",
+      "underlyingSymbol": "GME",
+      "underlyingName": "GameStop",
+      "coinId": "gamestop-ondo-tokenized-stock",
+      "tokenName": "GameStop (Ondo Tokenized Stock)",
+      "tokenSymbol": "GMEON",
+      "mint": "aznKt8v32CwYMEcTcB4bGTv8DXWStCpHrcCtyy7ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/gamestop/tickers",
+          "/coins/gamestop-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:47:02.944Z"
+      }
+    },
+    {
+      "rwaId": "sofi-technologies",
+      "underlyingSymbol": "SOFI",
+      "underlyingName": "SoFi Technologies",
+      "coinId": "sofi-technologies-ondo-tokenized-stock",
+      "tokenName": "SoFi Technologies (Ondo Tokenized Stock)",
+      "tokenSymbol": "SOFION",
+      "mint": "mqL8yXQpeSvc7NgrAtLLPtRvUiWyLoG5RWLv16iondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/sofi-technologies/tickers",
+          "/coins/sofi-technologies-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:47:04.820Z"
+      }
+    },
+    {
+      "rwaId": "coherent",
+      "underlyingSymbol": "COHR",
+      "underlyingName": "Coherent",
+      "coinId": "coherent-ondo-tokenized",
+      "tokenName": "Coherent (Ondo Tokenized)",
+      "tokenSymbol": "COHRON",
+      "mint": "BXMkru8ded26p71gJ3AMMwJmwZaYYfQjRo8vbZzondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/coherent/tickers",
+          "/coins/coherent-ondo-tokenized"
+        ],
+        "verifiedAt": "2026-12-11T14:47:06.582Z"
+      }
+    },
+    {
+      "rwaId": "applied-optoelectronics",
+      "underlyingSymbol": "AAOI",
+      "underlyingName": "Applied Optoelectronics",
+      "coinId": "applied-optoelectronics-ondo-tokenized",
+      "tokenName": "Applied Optoelectronics (Ondo Tokenized)",
+      "tokenSymbol": "AAOION",
+      "mint": "YuFZvc8JCN3a6BUAqwnbY4AnhuVEXD4V7QnBTmwondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/applied-optoelectronics/tickers",
+          "/coins/applied-optoelectronics-ondo-tokenized"
+        ],
+        "verifiedAt": "2026-12-11T14:47:08.680Z"
+      }
+    },
+    {
+      "rwaId": "netflix",
+      "underlyingSymbol": "NFLX",
+      "underlyingName": "Netflix",
+      "coinId": "netflix-ondo-tokenized-stock",
+      "tokenName": "Netflix (Ondo Tokenized Stock)",
+      "tokenSymbol": "NFLXON",
+      "mint": "g4KnPrxPLeeKkwvDmZFMtYQPM64eHeShbD55vK6ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/netflix/tickers",
+          "/coins/netflix-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:47:11.136Z"
+      }
+    },
+    {
+      "rwaId": "netflix",
+      "underlyingSymbol": "NFLX",
+      "underlyingName": "Netflix",
+      "coinId": "netflix-xstock",
+      "tokenName": "Netflix xStock",
+      "tokenSymbol": "NFLXX",
+      "mint": "XsEH7wWfJJu2ZT3UCFeVfALnVA6CP5ur7Ee11KmzVpL",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/netflix/tickers",
+          "/coins/netflix-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:47:11.528Z"
+      }
+    },
+    {
+      "rwaId": "iren",
+      "underlyingSymbol": "IREN",
+      "underlyingName": "IREN",
+      "coinId": "iren-ondo-tokenized-stock",
+      "tokenName": "IREN (Ondo Tokenized Stock)",
+      "tokenSymbol": "IRENON",
+      "mint": "13QHuepdhtJ3urNsV9i1hdL8nQoca2G7ZaLzb5FYondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/iren/tickers",
+          "/coins/iren-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:47:14.320Z"
+      }
+    },
+    {
+      "rwaId": "iren",
+      "underlyingSymbol": "IREN",
+      "underlyingName": "IREN",
+      "coinId": "iren-xstock",
+      "tokenName": "IREN xStock",
+      "tokenSymbol": "IRENX",
+      "mint": "Xshh1dRsnxatP45yBfrzU9MrvrFCvxHQGTrWjgdA81E",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/iren/tickers",
+          "/coins/iren-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:47:14.649Z"
+      }
+    },
+    {
+      "rwaId": "ibm",
+      "underlyingSymbol": "IBM",
+      "underlyingName": "IBM",
+      "coinId": "ibm-ondo-tokenized-stock",
+      "tokenName": "IBM (Ondo Tokenized Stock)",
+      "tokenSymbol": "IBMON",
+      "mint": "C8bZkgSxXkyT1RgxByp2teJ24hgimPLoyEYoNa9ondo",
+      "decimals": 9,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/ibm/tickers",
+          "/coins/ibm-ondo-tokenized-stock"
+        ],
+        "verifiedAt": "2026-12-11T14:47:16.042Z"
+      }
+    },
+    {
+      "rwaId": "ibm",
+      "underlyingSymbol": "IBM",
+      "underlyingName": "IBM",
+      "coinId": "international-business-machines-backpack-securities",
+      "tokenName": "International Business Machines (Backpack Securities)",
+      "tokenSymbol": "IBM",
+      "mint": "BMKdM4yUxX12moFqVk195k7coMbaybd4RUKCUdm7D1Sk",
+      "decimals": 6,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/ibm/tickers",
+          "/coins/international-business-machines-backpack-securities"
+        ],
+        "verifiedAt": "2026-12-11T14:47:16.699Z"
+      }
+    },
+    {
+      "rwaId": "ibm",
+      "underlyingSymbol": "IBM",
+      "underlyingName": "IBM",
+      "coinId": "international-business-machines-xstock",
+      "tokenName": "International Business Machines xStock",
+      "tokenSymbol": "IBMX",
+      "mint": "XspwhyYPdWVM8XBHZnpS9hgyag9MKjLRyE3tVfmCbSr",
+      "decimals": 8,
+      "verification": {
+        "chain": [
+          "/rwas/markets",
+          "/rwas/ibm/tickers",
+          "/coins/international-business-machines-xstock"
+        ],
+        "verifiedAt": "2026-12-11T14:47:17.715Z"
+      }
+    }
+  ]
+}
