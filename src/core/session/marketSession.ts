@@ -55,28 +55,45 @@ function weekdayOf(date: string): number {
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
 
-/** Returns the ordered phase segments of one day, each starting at a minute of the NY wall clock. */
-function segmentsFor(dayType: DayType): Segment[] {
+/**
+ * Returns the ordered phase segments of one day, each starting at a minute of the NY wall clock.
+ * Friday after-hours ends the trading week (WEEKEND starts), and Sunday 20:00 starts OVERNIGHT_CLOSED
+ * when Monday is a trading day.
+ */
+function segmentsFor(date: string, dayType: DayType): Segment[] {
   switch (dayType) {
-    case "WEEKEND":
+    case "WEEKEND": {
+      const weekday = weekdayOf(date);
+      if (weekday === 0 && isTradingDayType(dayTypeOf(addDays(date, 1), 1))) {
+        return [
+          { startMinute: 0, phase: "WEEKEND" },
+          { startMinute: 20 * 60, phase: "OVERNIGHT_CLOSED" },
+        ];
+      }
       return [{ startMinute: 0, phase: "WEEKEND" }];
+    }
     case "HOLIDAY":
       return [{ startMinute: 0, phase: "MARKET_HOLIDAY" }];
     case "TRADING_DAY":
     case "EARLY_CLOSE": {
       const closeMinute = dayType === "EARLY_CLOSE" ? 13 * 60 : 16 * 60;
       const afterEndMinute = dayType === "EARLY_CLOSE" ? 17 * 60 : 20 * 60;
+      const isFriday = weekdayOf(date) === 5;
       return [
         { startMinute: 0, phase: "OVERNIGHT_CLOSED" },
         { startMinute: 4 * 60, phase: "PRE_MARKET" },
         { startMinute: OPEN_MINUTE, phase: "REGULAR" },
         { startMinute: closeMinute, phase: "AFTER_HOURS" },
-        { startMinute: afterEndMinute, phase: "OVERNIGHT_CLOSED" },
+        { startMinute: afterEndMinute, phase: isFriday ? "WEEKEND" : "OVERNIGHT_CLOSED" },
       ];
     }
     default:
       return [];
   }
+}
+
+function isTradingDayType(dayType: DayType): boolean {
+  return dayType === "TRADING_DAY" || dayType === "EARLY_CLOSE";
 }
 
 /** Returns the instant of a minute-of-day on a NY date. */
@@ -99,7 +116,7 @@ function findNextTransition(
     const date = addDays(startDate, offset);
     if (!isCovered(date)) return null;
     const dayType = dayTypeOf(date, weekdayOf(date));
-    for (const segment of segmentsFor(dayType)) {
+    for (const segment of segmentsFor(date, dayType)) {
       const at = instantAt(date, segment.startMinute);
       if (at.getTime() > now.getTime() && segment.phase !== phase) {
         return { phase: segment.phase, at };
@@ -157,7 +174,7 @@ export function getMarketSession(now: Date): MarketSession {
 
   const minuteOfDay = parts.hour * 60 + parts.minute;
   let phase: SessionPhase = "UNKNOWN";
-  for (const segment of segmentsFor(dayType)) {
+  for (const segment of segmentsFor(parts.date, dayType)) {
     if (segment.startMinute <= minuteOfDay) phase = segment.phase;
   }
 

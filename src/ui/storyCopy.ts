@@ -156,7 +156,7 @@ export function sourceLine(firstTs: string | null, lastTs: string | null, passes
 }
 
 /** Section heading above the tape strip. */
-export const TAPE_HEADING = "When New York closes, market makers stop quoting tokenized stocks.";
+export const TAPE_HEADING = "Market makers quote through weekday nights, then leave for the weekend.";
 
 /**
  * The one-line caption under the tape heading, for example

@@ -1,4 +1,5 @@
 import { SELL_SIZES_USD } from "./amounts.ts";
+import { getMarketSession } from "../core/session/marketSession.ts";
 import type { TapeLine, TapeQuoteLine } from "./line.ts";
 import { assessQuote, isMarkSuspect, isQuoteSuspect, type QualityFlag } from "./quality.ts";
 import type { Universe, UniverseEntry } from "./registry.ts";
@@ -202,6 +203,7 @@ type TokenAcc = {
   mint: string;
   latestMs: number;
   latest: TapeLine;
+  latestPhase: string;
   flags: Set<QualityFlag>;
   phases: Map<string, Map<number, SizeAcc>>;
 };
@@ -254,6 +256,11 @@ function issuerOf(entry: UniverseEntry | undefined): string | null {
   return typeof issuer === "string" && issuer !== "" ? issuer : null;
 }
 
+function phaseOf(line: TapeLine, tsMs: number): string {
+  const phase = getMarketSession(new Date(tsMs)).phase;
+  return phase === "UNKNOWN" ? line.session.phase : phase;
+}
+
 function baseName(file: string): string {
   const parts = file.split(/[\\/]/);
   return parts[parts.length - 1] ?? file;
@@ -262,7 +269,8 @@ function baseName(file: string): string {
 /**
  * Aggregates tape lines into the summary shown by the API. Pure and deterministic: the same lines in the
  * same order give the same JSON. Items that are not valid tape lines are counted in `meta.skippedLines`.
- * Phases are taken as recorded; they are not recomputed from the timestamp.
+ * Each line's phase is recomputed from its timestamp with the market session classifier. The phase stored on
+ * the line is used only when the classifier returns UNKNOWN (timestamp outside calendar coverage).
  */
 export function summarizeTape(
   lines: Iterable<TapeLine | string>,
@@ -288,18 +296,19 @@ export function summarizeTape(
     }
     lineCount += 1;
     const tsMs = Date.parse(line.ts);
-    const phase = line.session.phase;
+    const phase = phaseOf(line, tsMs);
     phasesSeen.add(phase);
     if (tsMs < firstMs) firstMs = tsMs;
     if (tsMs > lastMs) lastMs = tsMs;
 
     let token = tokens.get(line.mint);
     if (token === undefined) {
-      token = { mint: line.mint, latestMs: tsMs, latest: line, flags: new Set(), phases: new Map() };
+      token = { mint: line.mint, latestMs: tsMs, latest: line, latestPhase: phase, flags: new Set(), phases: new Map() };
       tokens.set(line.mint, token);
     } else if (tsMs >= token.latestMs) {
       token.latestMs = tsMs;
       token.latest = line;
+      token.latestPhase = phase;
     }
     if (isMarkSuspect(line)) token.flags.add("MARK_SUSPECT");
 
@@ -359,7 +368,7 @@ export function summarizeTape(
       issuer: issuerOf(entries.get(mint)),
       latest: {
         ts: new Date(acc.latestMs).toISOString(),
-        phase: latest.session.phase,
+        phase: acc.latestPhase,
         cg: {
           priceUsd: round6OrNull(latest.cg.priceUsd),
           reserveUsd: round6OrNull(latest.cg.reserveUsd),

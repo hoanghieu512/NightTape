@@ -52,10 +52,12 @@ describe("weekend, holiday, early close", () => {
     expect(iso(s.lastRegularClose)).toBe("2026-11-27T18:00:00.000Z");
   });
 
-  it("early-close day ends AFTER_HOURS at 17:00 ET", () => {
+  it("early-close Friday ends AFTER_HOURS at 17:00 ET and starts WEEKEND", () => {
     const s = at("2026-11-27T22:00:00Z");
-    expect(s.phase).toBe("OVERNIGHT_CLOSED");
+    expect(s.phase).toBe("WEEKEND");
+    expect(at("2026-11-27T21:59:59Z").phase).toBe("AFTER_HOURS");
     expect(iso(at("2026-11-27T21:59:59Z").nextTransition?.at ?? null)).toBe("2026-11-27T22:00:00.000Z");
+    expect(at("2026-11-27T21:59:59Z").nextTransition?.phase).toBe("WEEKEND");
   });
 
   it("Thursday 17:00 ET before a Friday holiday is AFTER_HOURS, next open is Monday", () => {
@@ -64,10 +66,36 @@ describe("weekend, holiday, early close", () => {
     expect(iso(s.nextRegularOpen)).toBe("2026-07-06T13:30:00.000Z");
   });
 
-  it("Friday 20:00 to 24:00 ET is OVERNIGHT_CLOSED", () => {
-    expect(at("2026-12-05T01:00:00Z").phase).toBe("OVERNIGHT_CLOSED");
-    expect(at("2026-12-05T04:59:59Z").phase).toBe("OVERNIGHT_CLOSED");
-    expect(at("2026-12-05T05:00:00Z").phase).toBe("WEEKEND");
+  it("Thursday 20:30 ET before a Friday holiday is still OVERNIGHT_CLOSED", () => {
+    expect(at("2026-04-03T00:30:00Z").phase).toBe("OVERNIGHT_CLOSED");
+  });
+
+  it("Friday 20:00 ET starts WEEKEND and 19:59:59 ET is AFTER_HOURS", () => {
+    expect(at("2026-12-12T00:59:59Z").phase).toBe("AFTER_HOURS");
+    expect(at("2026-12-12T01:00:00Z").phase).toBe("WEEKEND");
+    expect(at("2026-12-12T01:00:00Z").dayType).toBe("TRADING_DAY");
+    expect(at("2026-12-12T04:59:59Z").phase).toBe("WEEKEND");
+  });
+
+  it("Sunday is WEEKEND until 20:00 ET, then OVERNIGHT_CLOSED before a trading Monday", () => {
+    expect(at("2026-12-14T00:59:59Z").phase).toBe("WEEKEND");
+    expect(at("2026-12-14T01:00:00Z").phase).toBe("OVERNIGHT_CLOSED");
+    expect(at("2026-12-14T04:47:00Z").phase).toBe("OVERNIGHT_CLOSED");
+    expect(at("2026-12-14T04:47:00Z").dayType).toBe("WEEKEND");
+  });
+
+  it("Sunday before a Monday market holiday stays WEEKEND at 21:00 ET", () => {
+    const s = at("2027-01-18T02:00:00Z");
+    expect(s.nyDate).toBe("2027-01-17");
+    expect(s.phase).toBe("WEEKEND");
+    expect(s.nextTransition?.phase).toBe("MARKET_HOLIDAY");
+    expect(iso(s.nextTransition?.at ?? null)).toBe("2027-01-18T05:00:00.000Z");
+  });
+
+  it("Good Friday is MARKET_HOLIDAY at 21:00 ET", () => {
+    const s = at("2026-04-04T01:00:00Z");
+    expect(s.nyDate).toBe("2026-04-03");
+    expect(s.phase).toBe("MARKET_HOLIDAY");
   });
 });
 
@@ -100,16 +128,29 @@ describe("nextTransition, nextRegularOpen, lastRegularClose", () => {
     expect(iso(t?.at ?? null)).toBe("2026-12-04T09:00:00.000Z");
   });
 
-  it("from Friday 20:00 ET the next transition is Saturday 00:00 WEEKEND", () => {
+  it("from Friday 20:00 ET the next transition is Sunday 20:00 ET OVERNIGHT_CLOSED", () => {
     const t = at("2026-12-05T01:00:00Z").nextTransition;
-    expect(t?.phase).toBe("WEEKEND");
-    expect(iso(t?.at ?? null)).toBe("2026-12-05T05:00:00.000Z");
+    expect(t?.phase).toBe("OVERNIGHT_CLOSED");
+    expect(iso(t?.at ?? null)).toBe("2026-12-07T01:00:00.000Z");
   });
 
-  it("from Sunday the next transition is Monday 00:00 OVERNIGHT_CLOSED", () => {
-    const t = at("2026-12-06T15:00:00Z").nextTransition;
+  it("from Saturday the next transition is Sunday 20:00 ET OVERNIGHT_CLOSED", () => {
+    const s = at("2026-12-05T15:00:00Z");
+    expect(s.phase).toBe("WEEKEND");
+    expect(s.nextTransition?.phase).toBe("OVERNIGHT_CLOSED");
+    expect(iso(s.nextTransition?.at ?? null)).toBe("2026-12-07T01:00:00.000Z");
+  });
+
+  it("from Sunday 15:00 ET the next transition is Sunday 20:00 ET OVERNIGHT_CLOSED", () => {
+    const t = at("2026-12-06T20:00:00Z").nextTransition;
     expect(t?.phase).toBe("OVERNIGHT_CLOSED");
-    expect(iso(t?.at ?? null)).toBe("2026-12-07T05:00:00.000Z");
+    expect(iso(t?.at ?? null)).toBe("2026-12-07T01:00:00.000Z");
+  });
+
+  it("from Sunday 20:30 ET the next transition is Monday 04:00 ET PRE_MARKET", () => {
+    const t = at("2026-12-07T01:30:00Z").nextTransition;
+    expect(t?.phase).toBe("PRE_MARKET");
+    expect(iso(t?.at ?? null)).toBe("2026-12-07T09:00:00.000Z");
   });
 
   it("during REGULAR the next open is the next trading day and the last close is the previous day", () => {
@@ -129,7 +170,7 @@ describe("nextTransition, nextRegularOpen, lastRegularClose", () => {
 
   it("nextRegularOpen and nextTransition are null when beyond coverage", () => {
     const s = at("2028-01-01T01:30:00Z");
-    expect(s.phase).toBe("OVERNIGHT_CLOSED");
+    expect(s.phase).toBe("WEEKEND");
     expect(s.nextRegularOpen).toBeNull();
     expect(s.nextTransition).toBeNull();
   });

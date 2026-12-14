@@ -285,7 +285,7 @@ describe("tapeCaption", () => {
   });
 
   it("keeps the section heading as written", () => {
-    expect(TAPE_HEADING).toBe("When New York closes, market makers stop quoting tokenized stocks.");
+    expect(TAPE_HEADING).toBe("Market makers quote through weekday nights, then leave for the weekend.");
   });
 });
 

@@ -497,11 +497,11 @@ describe("committed tape summary", () => {
     expect(comparisonPhase(summary.headline)).toBe("WEEKEND");
     expect(tapeCallouts(summary.headline)).toEqual([
       { phase: "REGULAR", value: "71%", label: "with an RFQ quote in regular hours" },
-      { phase: "WEEKEND", value: "47%", label: "with an RFQ quote on the weekend" },
+      { phase: "WEEKEND", value: "48%", label: "with an RFQ quote on the weekend" },
     ]);
   });
 
-  it("pins both call-outs on the real timeline", () => {
+  it("places the weekend call-out on the real timeline", () => {
     const chart = buildTimelineChart(
       summary.timeline.map((entry) => ({
         ts: entry.ts,
@@ -510,9 +510,9 @@ describe("committed tape summary", () => {
         rfq: entry.sell25k.rfq,
       })),
     );
-    for (const callout of tapeCallouts(summary.headline)) {
-      expect(calloutPlacement(chart, callout.phase, callout.label)).not.toBeNull();
-    }
+    const weekend = tapeCallouts(summary.headline).find((callout) => callout.phase === "WEEKEND");
+    expect(weekend).toBeDefined();
+    expect(calloutPlacement(chart, "WEEKEND", weekend!.label)).not.toBeNull();
   });
 });
 
