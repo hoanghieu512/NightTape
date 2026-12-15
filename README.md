@@ -8,6 +8,10 @@ Submission for the Superteam Long Tail hackathon, Trading & Financial Markets tr
 
 https://night-tape.vercel.app
 
+## Demo video
+
+https://youtu.be/GMKDtj05O2c (2:40)
+
 ## Screenshots
 
 ![Desktop view](docs/screenshots/desktop.png)
