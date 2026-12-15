@@ -15,7 +15,7 @@ import {
 } from "../ui/exitView.ts";
 import { formatPercent, formatSellSize, formatUsd } from "../ui/format.ts";
 import { routeChipKind } from "../ui/routeLabel.ts";
-import { NO_TOKEN_MATCH, filterOptionsKeepSelected, isFiltering } from "../ui/tokenFilter.ts";
+import { NO_TOKEN_MATCH, filterOptionsKeepSelected, isFiltering, selectionAfterFilter } from "../ui/tokenFilter.ts";
 import type { UniverseOption } from "../ui/universeOptions.ts";
 
 type PanelState =
@@ -139,7 +139,11 @@ export function ExitCheckPanel({ options, initialMint }: { options: UniverseOpti
               autoComplete="off"
               spellCheck={false}
               disabled={options.length === 0 || busy}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                const next = event.target.value;
+                setQuery(next);
+                setMint(selectionAfterFilter(options, next, mint));
+              }}
             />
           </div>
           <div className="field">
@@ -171,7 +175,7 @@ export function ExitCheckPanel({ options, initialMint }: { options: UniverseOpti
               ref={submitButton}
               type="submit"
               className="button"
-              disabled={busy || mint === ""}
+              disabled={busy || mint === "" || noMatch}
               aria-busy={busy}
             >
               {busy ? "Checking 3 sell sizes..." : "Check exit now"}

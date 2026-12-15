@@ -24,6 +24,22 @@ export function filterTokens<T extends FilterableToken>(tokens: readonly T[], qu
 }
 
 /**
+ * The mint to select after the filter text changes. Keeps the current mint when it matches or nothing matches,
+ * otherwise picks the first matching option in the original order.
+ */
+export function selectionAfterFilter<T extends FilterableToken & { mint: string }>(
+  options: readonly T[],
+  query: string,
+  currentMint: string,
+): string {
+  if (!isFiltering(query)) return currentMint;
+  const current = options.find((option) => option.mint === currentMint);
+  if (current !== undefined && matchesToken(current, query)) return currentMint;
+  const first = options.find((option) => matchesToken(option, query));
+  return first === undefined ? currentMint : first.mint;
+}
+
+/**
  * Options for the live check select. The selected mint stays listed even when the query filters it out.
  * `matchCount` counts real matches only, so a count of 0 with a query means "No token matches."
  */
